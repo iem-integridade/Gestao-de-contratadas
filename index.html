@@ -303,7 +303,8 @@ const IDB=(()=>{let p;const open=()=>p||(p=new Promise((ok,no)=>{try{const q=ind
 
 const docs=new Map(),fmem=new Map(),dirty=new Map();
 let dl=null,dlKnown=false,SA=true,seq=0,ft=0,flushing=false,idbOK=true,lastErr='';
-let EMP={nome:'Empresa principal',rodape:RODAPE0};
+const EMP0='Gerdau Mineração';
+let EMP={nome:EMP0,rodape:RODAPE0};
 const S={view:'list',cur:null,tab:'dia',fs:'all',q:'',menu:false,outArm:false,uArm:'',pwFor:'',arm:'',df:{},efOnly:false,usel:{},msg:''};
 function st(t){$('#st').textContent=t}
 
@@ -569,7 +570,7 @@ function instHTML(){if(!SA||instNo||isInst()||DESK()||!document.querySelector('l
   return `<div class="inst"><b>Instale o app neste celular</b><p>${t}</p><div class="row">${BIP?'<button class="btn pri sm" data-a="inst">Instalar app</button>':''}<button class="btn sm" data-a="instno">Agora não</button></div></div>`}
 const HERO=`<svg viewBox="0 0 400 120" aria-hidden="true"><g fill="none" stroke="var(--mut)" stroke-width="1.4"><rect x="120" y="8" width="160" height="104" rx="6" fill="var(--pan)"/><path d="M140 32h120M140 48h120M140 64h80M140 80h100"/><path d="M226 92l12 12 26-28" stroke="#1e7b34" stroke-width="5" stroke-linecap="round"/></g><circle cx="88" cy="70" r="10" fill="var(--acc2)" stroke="var(--mut)"/><circle cx="312" cy="44" r="7" fill="var(--acc)"/></svg>`;
 function vLogin(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;st('');const t=AU.tab,c=AU.tipo==='c',f=AU.f,up=t==='up',pw=t==='pw';
-  const tipo=(up||pw)?`<div class="seg2 tipo" role="group" aria-label="Quem é você"><button type="button" data-atipo="p" aria-pressed="${!c}">Empresa principal</button><button type="button" data-atipo="c" aria-pressed="${c}">Contratada</button></div>`:'';
+  const tipo=(up||pw)?`<div class="seg2 tipo" role="group" aria-label="Quem é você"><button type="button" data-atipo="p" aria-pressed="${!c}">${esc(EMP.nome)}</button><button type="button" data-atipo="c" aria-pressed="${c}">Contratada</button></div>`:'';
   const idf=t==='in'?`<label class="f w"><span>Matrícula ou e-mail</span><input name="lg" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(f.id)}" required></label>`
     :c?`<label class="f w"><span>E-mail</span><input name="lg" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(f.id)}" required></label>`
     :`<label class="f w"><span>Matrícula</span><input name="lg" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(f.id)}" required></label>`;
@@ -577,9 +578,9 @@ function vLogin(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true
   const emp=up&&c?`<label class="f w"><span>Empresa (contratada)</span><input name="empresa" autocomplete="organization" value="${esc(f.empresa)}" required></label>`:'';
   const senha=pw&&c?'':`<label class="f w"><span>${pw?'Senha nova':'Senha'}</span><input name="senha" type="password" autocomplete="${t==='in'?'current-password':'new-password'}" minlength="6" required></label>${t==='in'?'':'<label class="f w"><span>Confirmar senha</span><input name="senha2" type="password" autocomplete="new-password" minlength="6" required></label>'}`;
   const lbl=t==='in'?(AU.busy?'Entrando…':'Entrar'):up?(AU.busy?'Criando cadastro…':'Criar cadastro'):c?(AU.busy?'Enviando…':'Enviar link para o e-mail'):(AU.busy?'Enviando…':'Pedir senha nova');
-  const nota=up?(c?'O cadastro fica aguardando a liberação da empresa principal, que liga você à sua empresa.':'Use a mesma matrícula e senha do app de inspeção, se já tiver. O cadastro fica aguardando a liberação de um administrador; o primeiro cadastro vira administrador.')
-    :pw?(c?'Chega um e-mail com o link para criar a senha nova.':'Um administrador precisa aprovar a senha nova antes de você entrar com ela.'):'Empresa principal: entre com a matrícula. Contratadas: entre com o e-mail.';
-  $('#main').innerHTML=`<div class="auth"><div class="ahero">${HERO}<p class="mut">Relatório diário de obra das contratadas, com aprovação pela ${esc(EMP.nome==='Empresa principal'?'empresa principal':EMP.nome)}.</p></div>${instHTML()}
+  const nota=up?(c?`O cadastro fica aguardando a liberação da ${esc(EMP.nome)}, que liga você à sua empresa.`:'Use a mesma matrícula e senha do app de inspeção, se já tiver. O cadastro fica aguardando a liberação de um administrador; o primeiro cadastro vira administrador.')
+    :pw?(c?'Chega um e-mail com o link para criar a senha nova.':'Um administrador precisa aprovar a senha nova antes de você entrar com ela.'):`${esc(EMP.nome)}: entre com a matrícula. Contratadas: entre com o e-mail.`;
+  $('#main').innerHTML=`<div class="auth"><div class="ahero">${HERO}<p class="mut">Relatório diário de obra das contratadas, com aprovação pela ${esc(EMP.nome)}.</p></div>${instHTML()}
   <div class="seg2" role="tablist" aria-label="Acesso"><button role="tab" data-atab="in" aria-selected="${t==='in'}" aria-pressed="${t==='in'}">Entrar</button><button role="tab" data-atab="up" aria-selected="${up}" aria-pressed="${up}">Criar cadastro</button></div>
   <form id="fauth" class="aform" novalidate>${pw?'<h3 style="margin:0">Esqueci a senha</h3>':''}${tipo}${nome}${idf}${emp}${senha}
    <button class="btn pri" type="submit" ${AU.busy||!B?'disabled':''}>${lbl}</button>
@@ -587,7 +588,7 @@ function vLogin(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true
   <p class="note">${nota}</p>${t==='in'?'<button class="btn sm lnk" data-atab="pw">Esqueci a senha</button>':''}</div>`}
 function vPend(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;st('');const ina=ME&&ME.status==='inativo',semCt=ME&&ME.status==='ativo'&&ME.tipo==='contratada'&&!ME.ct;
   $('#main').innerHTML=`<div class="auth"><div class="empty"><p><b>${ina?'Acesso desativado':semCt?'Aguardando a ligação com a sua empresa':'Cadastro aguardando liberação'}</b></p>${ME?`<p class="mut">${esc(ME.nome)} · ${esc(ME.tipo==='contratada'?ME.email:'matrícula '+ME.mat)}</p>`:''}
-  <p>${ina?'Seu acesso a este app está desativado. Fale com a empresa principal.':'Seu cadastro foi enviado. Assim que a empresa principal liberar, o app abre sozinho.'}</p>
+  <p>${ina?`Seu acesso a este app está desativado. Fale com a ${esc(EMP.nome)}.`:`Seu cadastro foi enviado. Assim que a ${esc(EMP.nome)} liberar, o app abre sozinho.`}</p>
   <div class="row" style="justify-content:center"><button class="btn pri" data-a="recheck">Verificar de novo</button><button class="btn" data-a="sair">Sair</button></div></div></div>`;
   clearTimeout(pendT);pendT=setTimeout(()=>{if(AU.st==='pend'&&!document.hidden)recheck()},20000)}
 function vBoot(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;st('');$('#main').innerHTML='<div class="empty"><p><b>Abrindo…</b></p></div>'}
@@ -611,13 +612,13 @@ const novoOk=()=>isCtd()&&ctrsOf(ME.ct).some(c=>!c.encerrado);
 function vList(){if(DESK())return vListD();
   $('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;$('#menu').hidden=false;
   const A=visRdos(),fs=fsList().some(x=>x[0]===S.fs)?S.fs:'all',F=filtRdos(A,fs),n=k=>k==='all'?A.length:A.filter(o=>o.st===k).length;
-  const vazio=isCtd()?(ctrsOf(ME.ct).length?'<p><b>Nenhum RDO ainda.</b></p><p class="mut">Toque no + amarelo para começar o RDO de hoje.</p>':'<p><b>Nenhum contrato liberado para a sua empresa.</b></p><p class="mut">Fale com o fiscal da empresa principal para cadastrar o contrato no app.</p>')
+  const vazio=isCtd()?(ctrsOf(ME.ct).length?'<p><b>Nenhum RDO ainda.</b></p><p class="mut">Toque no + amarelo para começar o RDO de hoje.</p>':'<p><b>Nenhum contrato liberado para a sua empresa.</b></p><p class="mut">Fale com o fiscal da '+esc(EMP.nome)+' para cadastrar o contrato no app.</p>')
     :ctdas().length?'<p><b>Nenhum RDO recebido ainda.</b></p><p class="mut">Os RDOs aparecem aqui quando as contratadas enviam para aprovação.</p>':'<p><b>Comece pelos cadastros.</b></p><p class="mut">Cadastre as contratadas e os contratos; depois, libere o acesso do pessoal delas.</p><button class="btn pri" data-a="cad">Contratadas e contratos</button>';
   $('#main').innerHTML=`${A.length?`<div class="sband"><label class="srch">${IC.search}<input id="q" type="search" placeholder="Pesquisar" value="${esc(S.q||'')}" autocomplete="off" aria-label="Pesquisar RDOs"></label></div>`:''}${instHTML()}
   ${isAdm()&&pendN()?`<button class="inst ilink" data-a="users"><b>${pl(pendN(),'cadastro aguardando','cadastros aguardando')} liberação</b><span>Toque para ver.</span></button>`:''}
   ${A.length?`<div class="chips fsel" role="group" aria-label="Situação">${fsList().map(([k,l])=>`<button class="chip" data-a="fs" data-k="${k}" aria-pressed="${fs===k}">${l} (${n(k)})</button>`).join('')}</div><div id="lst">${listCards(F)}</div>`:`<div class="hero">${HERO}</div><div class="empty">${vazio}</div>`}
   ${novoOk()?`<button class="fab" data-a="novo" aria-label="Novo RDO">${IC.plus}</button>`:''}
-  <p class="note">${isCtd()?'Os RDOs ficam salvos neste aparelho e sincronizam com a empresa principal. Sem sinal, tudo é enviado quando a conexão voltar.':'Você vê os RDOs que as contratadas enviaram. Rascunhos só aparecem depois de enviados.'}</p>`;
+  <p class="note">${isCtd()?`Os RDOs ficam salvos neste aparelho e sincronizam com a ${esc(EMP.nome)}. Sem sinal, tudo é enviado quando a conexão voltar.`:'Você vê os RDOs que as contratadas enviaram. Rascunhos só aparecem depois de enviados.'}</p>`;
   drawMenu();hydrate($('#main'))}
 /* versão de computador (tela a partir de 1024 px) */
 const DQ=matchMedia('(min-width:1024px)'),DESK=()=>DQ.matches,DT={};
@@ -637,7 +638,7 @@ function vListD(){
   ${isAdm()&&pendN()?`<button class="inst ilink" data-a="users" style="margin-top:12px"><b>${pl(pendN(),'cadastro aguardando','cadastros aguardando')} liberação</b><span>Clique para ver.</span></button>`:''}
   <div class="dtool">${novoOk()?'<button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}${isPrin()?'<button class="dbtn" data-a="cad">Contratadas e contratos</button>':''}${isAdm()?'<button class="dbtn" data-a="users">Usuários e acessos</button>':''}</div>
   <div class="dseg" role="group" aria-label="Situação dos RDOs">${fsList().map(([k,l])=>`<button data-a="fs" data-k="${k}" aria-pressed="${fs===k}">${l} (${n(k)})</button>`).join('')}</div>
-  ${A.length?dTable('rdo',cols,rows,S.df.rdo||(S.df.rdo={})):`<div class="empty" style="margin-top:14px">${isCtd()?(ctrsOf(ME.ct).length?'<p><b>Nenhum RDO ainda.</b></p><p class="mut">Clique em “+ Novo RDO” para começar.</p>':'<p><b>Nenhum contrato liberado para a sua empresa.</b></p><p class="mut">Fale com o fiscal da empresa principal.</p>'):ctdas().length?'<p><b>Nenhum RDO recebido ainda.</b></p>':'<p><b>Comece pelos cadastros.</b></p><p class="mut">Cadastre as contratadas e os contratos em “Contratadas e contratos”.</p>'}</div>`}`;
+  ${A.length?dTable('rdo',cols,rows,S.df.rdo||(S.df.rdo={})):`<div class="empty" style="margin-top:14px">${isCtd()?(ctrsOf(ME.ct).length?'<p><b>Nenhum RDO ainda.</b></p><p class="mut">Clique em “+ Novo RDO” para começar.</p>':'<p><b>Nenhum contrato liberado para a sua empresa.</b></p><p class="mut">Fale com o fiscal da '+esc(EMP.nome)+'.</p>'):ctdas().length?'<p><b>Nenhum RDO recebido ainda.</b></p>':'<p><b>Comece pelos cadastros.</b></p><p class="mut">Cadastre as contratadas e os contratos em “Contratadas e contratos”.</p>'}</div>`}`;
   drawMenu()}
 function dChrome(){const d=DESK()&&AU.st==='in';document.body.classList.toggle('dk',d&&S.view==='list');
   const nv=$('#dnav');if(nv)nv.innerHTML=d?`<button data-a="home"${['list','edit','novo'].includes(S.view)?' aria-current="page"':''}>RDOs</button>${isPrin()?`<button data-a="cad"${['cad','ctr'].includes(S.view)?' aria-current="page"':''}>Cadastros</button>`:''}${isAdm()?`<button data-a="users"${S.view==='users'?' aria-current="page"':''}>Usuários</button>`:''}`:'';
@@ -652,7 +653,7 @@ function vNovo(){const L=ctrsOf(ME.ct).filter(c=>!c.encerrado);$('#ttl').textCon
 /* RDO aberto */
 function stBan(o){const h=t=>ultimo(o,t);let c='',t='';
   if(o.st==='rascunho'){c='rasc';t=isCtd()?'<b>Rascunho.</b> Quando terminar, envie para aprovação na aba Aprovação.':'<b>Rascunho</b> da contratada (ainda não enviado).'}
-  else if(o.st==='enviado'){const x=o.assC;c='env';t=`<b>Aguardando aprovação</b>${x?` — enviado por ${esc(x.nome)} em ${fhora(x.em)}`:''}.${isCtd()?' O RDO fica travado até a empresa principal aprovar ou devolver.':''}`}
+  else if(o.st==='enviado'){const x=o.assC;c='env';t=`<b>Aguardando aprovação</b>${x?` — enviado por ${esc(x.nome)} em ${fhora(x.em)}`:''}.${isCtd()?` O RDO fica travado até a ${esc(EMP.nome)} aprovar ou devolver.`:''}`}
   else if(o.st==='devolvido'){const x=[...o.hist].reverse().find(y=>y.t==='devolvido'||y.t==='reaberto');c='dev';t=`<b>Devolvido para correção</b>${x?` por ${esc(x.por)} em ${fhora(x.em)}`:''}.${x&&x.txt?` <span class="q">“${esc(cut(x.txt,300))}”</span>`:''}${isCtd()?' Corrija e envie de novo na aba Aprovação.':''}`}
   else{const x=o.assP;c='ok';t=`<b>Aprovado</b>${x?` por ${esc(x.nome)} em ${fhora(x.em)}`:''}.`}
   return `<div class="ban ${c}">${t}</div>`}
@@ -701,7 +702,7 @@ function tApr(o){const ed=canEdit(o),rv=canReview(o),H=[...o.hist].reverse();
     <div class="row"><button class="btn pri" data-a="aprovar">${S.arm==='aprovar'?'Toque de novo para aprovar':'Aprovar RDO'}</button><button class="btn del" data-a="devolver">${S.arm==='devolver'?'Toque de novo para devolver':'Devolver para correção'}</button></div>
     ${S.msg?`<p class="aerr" role="alert">${esc(S.msg)}</p>`:''}<p class="note">Ao aprovar, seu nome, sua matrícula e a data entram na assinatura da ${esc(EMP.nome)}, e o RDO fica travado.</p></div>`:''}
   ${isAdm()&&o.st==='aprovado'?`<div class="row"><button class="btn" data-a="reabrir">${S.arm==='reabrir'?'Toque de novo para reabrir':'Reabrir RDO'}</button></div><p class="note">Reabrir devolve o RDO para a contratada e apaga a assinatura da aprovação.</p>`:''}
-  <h3>PDF</h3><div class="row"><button class="btn${o.st==='aprovado'?' pri':''}" data-a="pdf">${IC.pdf} Baixar PDF do RDO</button></div>${o.st!=='aprovado'?'<p class="note">Enquanto o RDO não é aprovado, o PDF sai sem a assinatura da empresa principal.</p>':''}
+  <h3>PDF</h3><div class="row"><button class="btn${o.st==='aprovado'?' pri':''}" data-a="pdf">${IC.pdf} Baixar PDF do RDO</button></div>${o.st!=='aprovado'?`<p class="note">Enquanto o RDO não é aprovado, o PDF sai sem a assinatura da ${esc(EMP.nome)}.</p>`:''}
   <h3>Histórico</h3><ol class="hl">${H.map(h=>`<li><span class="hd">${fhora(h.em)}</span><span class="ht">${HT[h.t]}${h.por?`<small>${esc(h.por)}</small>`:''}${h.txt?`<small>“${esc(h.txt)}”</small>`:''}</span></li>`).join('')}</ol>
   ${isCtd()&&o.st==='rascunho'?`<div class="row" style="margin-top:18px"><button class="btn del" data-a="delrdo">${S.arm==='delrdo'?'Toque de novo para apagar':'Apagar este rascunho'}</button></div>`:''}`;S.msg=''}
 
@@ -734,7 +735,7 @@ function vUsers(){$('#ttl').textContent='Usuários e acessos';$('#back').hidden=
   const U=UL||[],R=U.filter(isReq),K=ctdas();
   const btn=(a,u,l,c)=>`<button class="btn sm${c?' '+c:''}" data-ua="${a}" data-uid="${esc(u.uid)}">${S.uArm===a+u.uid?'Toque de novo':l}</button>`;
   const sel=u=>`<select data-usel="${esc(u.uid)}" aria-label="Contratada de ${esc(u.nome)}"><option value="">Escolha a contratada…</option>${K.map(k=>`<option value="${esc(k.id)}"${(S.usel[u.uid]||u.ct)===k.id?' selected':''}>${esc(k.nome)}</option>`).join('')}</select>`;
-  const row=u=>{const me=u.uid===ME.uid,c=u.tipo==='contratada';return `<div class="urow"><div class="ui"><b>${esc(u.nome||'—')}</b><small>${c?`${esc(u.email)} · contratada${u.ct?': '+esc(ctdaNome(u.ct)):u.empresa?` (disse: ${esc(u.empresa)})`:''}`:`Matrícula ${esc(u.mat||'—')} · empresa principal${u.role==='admin'?' · administrador':''}`}${me?' · você':''}</small></div>
+  const row=u=>{const me=u.uid===ME.uid,c=u.tipo==='contratada';return `<div class="urow"><div class="ui"><b>${esc(u.nome||'—')}</b><small>${c?`${esc(u.email)} · contratada${u.ct?': '+esc(ctdaNome(u.ct)):u.empresa?` (disse: ${esc(u.empresa)})`:''}`:`Matrícula ${esc(u.mat||'—')} · ${esc(EMP.nome)}${u.role==='admin'?' · administrador':''}`}${me?' · você':''}</small></div>
     ${!me&&c&&u.status!=='inativo'?`<div class="row">${sel(u)}${u.status==='ativo'?btn('trocarct',u,'Trocar contratada'):''}</div>`:''}<div class="row">${me?'':
       u.status==='pendente'?(c?btn('ativarC',u,'Liberar','pri'):btn('ativar',u,'Liberar','pri'))+btn('recusar',u,'Recusar','del'):
       u.status==='ativo'?(c?'':btn(u.role==='admin'?'user':'admin',u,u.role==='admin'?'Tirar administrador':'Tornar administrador'))+btn('desativar',u,'Desativar','del'):
@@ -1068,7 +1069,7 @@ document.addEventListener('submit',e=>{const f=e.target;
     countBadge(o,{nome,f:f2,lista},p.sn||'t:'+nrm(nome+'|'+f2));return}
   if(f.dataset.novactda!==undefined){e.preventDefault();const v=String(new FormData(f).get('nome')||'').trim().replace(/\s+/g,' ').slice(0,120);if(!isPrin()||v.length<2){st('Escreva o nome da contratada');return}
     const id=nid();persist({id,kind:'ctda',ct:id,nome:v,logo:null,created:Date.now()});vCad();st('Contratada cadastrada');return}
-  if(f.dataset.emp!==undefined){e.preventDefault();if(!isAdm())return;const d=new FormData(f),n=String(d.get('nome')||'').trim().slice(0,80)||'Empresa principal',r=String(d.get('rodape')||'').trim().slice(0,300);
+  if(f.dataset.emp!==undefined){e.preventDefault();if(!isAdm())return;const d=new FormData(f),n=String(d.get('nome')||'').trim().slice(0,80)||EMP0,r=String(d.get('rodape')||'').trim().slice(0,300);
     B.putEmp({nome:n,rodape:r}).then(()=>{EMP={nome:n,rodape:r};IDB.put('meta','emp',EMP);st('Empresa principal salva');render()},err=>st(msgErr(err)));return}});
 $('#main').addEventListener('input',e=>{const el=e.target,o=docs.get(S.cur);
   if(el.dataset.df){const [id,k]=el.dataset.df.split(':'),t=DT[id];S.df=S.df||{};(S.df[id]=S.df[id]||{})[k]=el.value;if(t)$('#'+id+'b').innerHTML=dRows(t.cols,t.rows,S.df[id]);return}
