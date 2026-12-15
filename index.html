@@ -249,6 +249,18 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .lidos li span{display:flex;flex-direction:column}.lidos li small{color:var(--mut)}
 .lidos li button{min-width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--mut);padding:0 10px}
 .urow select[data-crl]{flex:none;min-width:150px}
+.pchk{margin:10px 0 4px;max-height:60vh;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+.pchk h4{margin:10px 0 4px;font-size:14px;color:var(--mut)}
+.pchk input[type=search]{flex:1;min-width:0}
+.pck{display:flex;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.pck input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)}
+.pck span{display:flex;flex-direction:column}.pck small{color:var(--mut)}
+.pres summary{cursor:pointer}.pres ul,.lidos ul{list-style:none;padding:0;margin:6px 0 0}
+.pres li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.pres li span{display:flex;flex-direction:column}.pres li small{color:var(--mut)}
+.urow.pes.ina{opacity:.6}
+.urow.pes .row .btn{min-height:36px}
+.pline{display:flex;align-items:center;justify-content:space-between;gap:10px}.pline .ui{display:flex;flex-direction:column;min-width:0}.pline small{color:var(--mut)}
+.stp button:disabled{opacity:.3;cursor:default}
 
 </style>
 </head>
@@ -516,7 +528,7 @@ const ST={rascunho:'Rascunho',enviado:'Aguardando aprovação',devolvido:'Devolv
 const HT={criado:'Criado',enviado:'Enviado para aprovação',reenviado:'Reenviado para aprovação',devolvido:'Devolvido para correção',aprovado:'Aprovado',reaberto:'Reaberto pela administração'};
 const LISTAS=[['moi','Mão de obra indireta (MOI)','Indireto'],['mod','Mão de obra direta (MOD)','Direto'],['eq','Equipamentos','Equipamento']];
 function normF(f){if(!f||typeof f!=='object'||!okId(f.id))return null;return{id:f.id,w:+f.w||0,h:+f.h||0,t:okImg(f.t)?f.t:'',leg:str(f.leg,300),ts:+f.ts||0}}
-const lst=(a,r)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'&&String(x.f??'').trim()).slice(0,200).map(x=>r?{f:str(x.f,120).trim(),p:num(x.p),r:num(x.r)}:{f:str(x.f,120).trim(),p:num(x.p)});
+const lst=(a,r)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'&&String(x.f??'').trim()).slice(0,200).map(x=>r?Object.assign({f:str(x.f,120).trim(),p:num(x.p),r:num(x.r)},x.m!==undefined&&x.m!==null?{m:num(x.m)}:{}):{f:str(x.f,120).trim(),p:num(x.p)});
 const ass=a=>a&&typeof a==='object'&&a.nome?{nome:str(a.nome,80),mat:str(a.mat,120),em:+a.em||0}:null;
 const dt=v=>isDate(v)?v:'',hr=v=>isHora(v)?v:'';
 const CABK=['num','servico','cliente','area','etapa','revisao','turno','ctda'];
@@ -526,12 +538,17 @@ function norm(o){if(!o||typeof o!=='object'||!okId(o.id))return null;const b={id
   if(o.kind==='ctr')return Object.assign(b,{kind:'ctr',ct:str(o.ct,40),num:str(o.num,60),servico:str(o.servico,400),cliente:str(o.cliente,120),area:str(o.area,120),etapa:str(o.etapa,60),revisao:str(o.revisao,20),
     ini:dt(o.ini),fim:dt(o.fim),prorrog:dt(o.prorrog),hIni:hr(o.hIni),hFim:hr(o.hFim),iIni:hr(o.iIni),iFim:hr(o.iFim),turno:str(o.turno,80),moi:lst(o.moi),mod:lst(o.mod),eq:lst(o.eq),encerrado:!!o.encerrado});
   if(o.kind==='rdo'){const t=o.tempo||{},tv=v=>TEMPO.some(x=>x[0]===v)?v:'';
-    return Object.assign(b,{kind:'rdo',ct:str(o.ct,40),ctr:str(o.ctr,40),num:num(o.num),numMan:!!o.numMan,data:dt(o.data),turno:str(o.turno,80),tempo:{m:tv(t.m),t:tv(t.t),n:tv(t.n)},
+    return recount(Object.assign(b,{kind:'rdo',ct:str(o.ct,40),ctr:str(o.ctr,40),num:num(o.num),numMan:!!o.numMan,data:dt(o.data),turno:str(o.turno,80),tempo:{m:tv(t.m),t:tv(t.t),n:tv(t.n)},
       moi:lst(o.moi,1),mod:lst(o.mod,1),eq:lst(o.eq,1),ativ:str(o.ativ,20000),ocorr:str(o.ocorr,20000),coment:str(o.coment,8000),fotos:(Array.isArray(o.fotos)?o.fotos:[]).map(normF).filter(Boolean).slice(0,MAXEV),
-      st:ST[o.st]?o.st:'rascunho',cab:cabN(o.cab),lidos:(Array.isArray(o.lidos)?o.lidos:[]).filter(x=>x&&typeof x==='object'&&x.f).map(x=>({k:str(x.k,120),nome:str(x.nome,80),f:str(x.f,120),lista:x.lista==='moi'?'moi':'mod',em:+x.em||0})).slice(0,500),assC:ass(o.assC),assP:ass(o.assP),hist:(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&HT[h.t]).map(h=>({t:h.t,por:str(h.por,80),em:+h.em||0,txt:str(h.txt,4000)})).slice(-60)})}
-  if(o.kind==='cracha')return Object.assign(b,{kind:'cracha',ct:str(o.ct,40),sn:str(o.sn,80).toLowerCase(),nome:str(o.nome,80),f:str(o.f,120),lista:o.lista==='moi'?'moi':'mod'});
+      st:ST[o.st]?o.st:'rascunho',cab:cabN(o.cab),lidos:(Array.isArray(o.lidos)?o.lidos:[]).filter(x=>x&&typeof x==='object'&&x.f).map(x=>({k:str(x.k,120),nome:str(x.nome,80),f:str(x.f,120),lista:x.lista==='moi'?'moi':'mod',em:+x.em||0})).slice(0,500),assC:ass(o.assC),assP:ass(o.assP),hist:(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&HT[h.t]).map(h=>({t:h.t,por:str(h.por,80),em:+h.em||0,txt:str(h.txt,4000)})).slice(-60)}))}
+  if(o.kind==='cracha')return Object.assign(b,{kind:'cracha',ct:str(o.ct,40),sn:str(o.sn,80).toLowerCase(),nome:str(o.nome,80),f:str(o.f,120),lista:o.lista==='moi'?'moi':'mod',mat:str(o.mat,40),ativo:o.ativo!==false});
   return null}
-const crachas=ct=>[...docs.values()].filter(o=>o.kind==='cracha'&&o.ct===ct).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
+/* cadastro do efetivo da contratada: uma pessoa por registro (kind 'cracha': nome, função, MOD/MOI, matrícula e, se tiver, o nº do crachá NFC) */
+const pessoas=ct=>[...docs.values()].filter(o=>o.kind==='cracha'&&o.ct===ct).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
+const crachas=pessoas,ativos=ct=>pessoas(ct).filter(p=>p.ativo!==false);
+const presN=(o,k,f)=>k==='eq'?0:(o.lidos||[]).filter(l=>l.lista===k&&nrm(l.f)===nrm(f)).length;
+function recount(o){o.lidos=o.lidos||[];for(const l of o.lidos){const L=o[l.lista];if(L&&!L.some(x=>nrm(x.f)===nrm(l.f)))L.push({f:l.f,p:0,r:0,m:0})}
+  for(const [k] of LISTAS)for(const x of o[k]){const n=presN(o,k,x.f);if(x.m===undefined||x.m===null)x.m=Math.max(0,(x.r||0)-n);x.r=Math.min(9999,x.m+n)}return o}
 const byNome=(a,b)=>a.nome.localeCompare(b.nome,'pt');
 const ctdas=()=>[...docs.values()].filter(o=>o.kind==='ctda').sort(byNome);
 const ctrsOf=ct=>[...docs.values()].filter(o=>o.kind==='ctr'&&(!ct||o.ct===ct)).sort((a,b)=>String(a.num).localeCompare(String(b.num),'pt',{numeric:true}));
@@ -545,8 +562,8 @@ function prazo(o){const c=cabOf(o),d=o.data,r={dec:'',rest:'',atr:'',prorrog:c.p
   if(isDate(c.ini))r.dec=Math.max(0,dias(c.ini,d));const f=isDate(c.prorrog)?c.prorrog:c.fim;if(isDate(f)){const x=dias(d,f);if(x>=0)r.rest=x;else{r.rest=0;r.atr=-x}}return r}
 const sumR=L=>L.reduce((s,x)=>s+(+x.r||0),0),sumP=L=>L.reduce((s,x)=>s+(+x.p||0),0);
 const efet=o=>({dir:sumR(o.mod),ind:sumR(o.moi),pdir:sumP(o.mod),pind:sumP(o.moi)});
-function mergeRows(base,prev){const out=base.map(x=>({f:x.f,p:x.p||0,r:0})),seen=new Set(out.map(x=>nrm(x.f)));
-  for(const x of prev||[])if(!seen.has(nrm(x.f))){seen.add(nrm(x.f));out.push({f:x.f,p:x.p||0,r:0})}return out}
+function mergeRows(base,prev){const out=base.map(x=>({f:x.f,p:x.p||0,r:0,m:0})),seen=new Set(out.map(x=>nrm(x.f)));
+  for(const x of prev||[])if(!seen.has(nrm(x.f))){seen.add(nrm(x.f));out.push({f:x.f,p:x.p||0,r:0,m:0})}return out}
 const rdosCtr=id=>rdosAll().filter(o=>o.ctr===id);
 const prevRdo=o=>rdosCtr(o.ctr).filter(x=>x.id!==o.id&&(String(x.data)<String(o.data)||(x.data===o.data&&x.num<o.num))).sort((a,b)=>String(b.data).localeCompare(String(a.data))||b.num-a.num)[0]||null;
 function autoNum(o){if(o.numMan)return;const c=docs.get(o.ctr),O=rdosCtr(o.ctr).filter(x=>x.id!==o.id),mx=Math.max(0,...O.map(x=>x.num));
@@ -593,7 +610,7 @@ function vPend(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;
   clearTimeout(pendT);pendT=setTimeout(()=>{if(AU.st==='pend'&&!document.hidden)recheck()},20000)}
 function vBoot(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;st('');$('#main').innerHTML='<div class="empty"><p><b>Abrindo…</b></p></div>'}
 const meLine=()=>ME?ME.tipo==='contratada'?`${esc(ME.email)} · ${esc(ctdaNome(ME.ct))}`:`Matrícula ${esc(ME.mat)}${isAdm()?' · administrador':''}`:'';
-const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isCtd()?`<button data-a="crachas">Crachás (NFC)${crachas(ME.ct).length?`<span class="ct">${crachas(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Contratadas e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
+const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Contratadas e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
 function drawMenu(){const m=$('#mnu'),b=$('#menu');if(!m||!b)return;const on=!!S.menu&&!b.hidden;b.setAttribute('aria-expanded',String(on));if(!on){m.hidden=true;m.innerHTML='';return}m.innerHTML=menuHTML();m.hidden=false}
 const bg=f=>!f?'':f.t?`style="background-image:url('${f.t}')"`:`data-fid="${esc(f.id)}"`;
 const kcard=(at,id,t,sub,f,R)=>`<button class="kc" ${at}="${esc(id)}"><span class="kh"><span class="kt"><b>${t}</b><small>${sub}</small></span><span class="kth" ${bg(f)}>${f?'':'sem foto'}</span></span><span class="kr">${R.map(([k,v])=>`<span>${k}:</span><span>${v}</span>`).join('')}</span></button>`;
@@ -678,11 +695,11 @@ function efTot(o){const e=efet(o);return `<div class="sum efs" id="efs"><div cla
   <div class="rb"><span class="mut">Total</span><span class="n">${e.dir+e.ind}</span><small class="mut">previsto ${e.pdir+e.pind}</small></div><div class="rb"><span class="mut">Equipamentos</span><span class="n">${sumR(o.eq)}</span><small class="mut">previsto ${sumP(o.eq)}</small></div></div>`}
 function tEfe(o){const ed=canEdit(o),pv=ed&&prevRdo(o);
   const blk=([k,t])=>{const L=o[k].map((x,j)=>[x,j]).filter(([x])=>!S.efOnly||x.r>0);
-    return `<fieldset><legend>${t} <small class="mut">${k==='eq'?'':'real '+sumR(o[k])}</small></legend><div class="efl">${L.length?L.map(([x,j])=>`<div class="efr"><span class="efn">${esc(x.f)}${x.p?`<small>prev. ${x.p}</small>`:''}</span>
-      <span class="stp">${ed?`<button type="button" data-ef="${k}" data-j="${j}" data-d="-1" aria-label="Menos ${esc(x.f)}">−</button>`:''}<input type="number" inputmode="numeric" min="0" data-efv="${k}" data-j="${j}" value="${x.r}" aria-label="${esc(x.f)}: quantidade real"${ed?'':' disabled'}>${ed?`<button type="button" data-ef="${k}" data-j="${j}" data-d="1" aria-label="Mais ${esc(x.f)}">+</button>`:''}</span>
+    return `<fieldset><legend>${t} <small class="mut">${k==='eq'?'':'real '+sumR(o[k])}</small></legend><div class="efl">${L.length?L.map(([x,j])=>`<div class="efr"><span class="efn">${esc(x.f)}${x.p||presN(o,k,x.f)?`<small>${[x.p?`prev. ${x.p}`:'',presN(o,k,x.f)?`${presN(o,k,x.f)} pela presença`:''].filter(Boolean).join(' · ')}</small>`:''}</span>
+      <span class="stp">${ed?`<button type="button" data-ef="${k}" data-j="${j}" data-d="-1" aria-label="Menos ${esc(x.f)}"${x.m>0?'':' disabled'}>−</button>`:''}<input type="number" inputmode="numeric" min="0" data-efv="${k}" data-j="${j}" value="${x.r}" aria-label="${esc(x.f)}: quantidade real"${ed?'':' disabled'}>${ed?`<button type="button" data-ef="${k}" data-j="${j}" data-d="1" aria-label="Mais ${esc(x.f)}">+</button>`:''}</span>
       ${ed&&!x.r?`<button type="button" class="efx" data-efx="${k}" data-j="${j}" aria-label="Tirar ${esc(x.f)} deste RDO">✕</button>`:''}</div>`).join(''):`<p class="mut">${S.efOnly?'Nenhuma quantidade preenchida.':'Nenhuma função na lista.'}</p>`}</div>
       ${ed?`<form class="row efadd" data-efadd="${k}"><input name="f" maxlength="120" placeholder="${k==='eq'?'Outro equipamento':'Outra função'}" aria-label="Adicionar em ${t}"><button class="btn sm">Adicionar</button></form>`:''}</fieldset>`};
-  $('#tb').innerHTML=`${stBan(o)}${nfcCard(o)}${efTot(o)}<div class="row"><button type="button" class="chip" data-a="efonly" aria-pressed="${S.efOnly}">Só os preenchidos</button>${pv?`<button type="button" class="btn sm" data-a="efprev">Repetir as quantidades do RDO nº ${pv.num}</button>`:''}</div>${LISTAS.map(blk).join('')}`}
+  $('#tb').innerHTML=`${stBan(o)}${presCard(o)}${efTot(o)}<div class="row"><button type="button" class="chip" data-a="efonly" aria-pressed="${S.efOnly}">Só os preenchidos</button>${pv?`<button type="button" class="btn sm" data-a="efprev">Repetir o efetivo do RDO nº ${pv.num}</button>`:''}</div>${LISTAS.map(blk).join('')}`}
 function tAti(o){const d=dis(o);
   $('#tb').innerHTML=`${stBan(o)}<label class="f w"><span class="lg">01 - Contratada: descrição das atividades</span><textarea data-k="ativ" rows="16" placeholder="Área, disciplina e atividade; o que foi concluído e o que está em andamento; APR; efetivo de cada frente…"${d}>${esc(o.ativ)}</textarea></label>
   <div class="xl c2"><b>02 - ${esc(EMP.nome)}: comentários</b><p>${o.coment?esc(o.coment).replace(/\n/g,'<br>'):'<span class="mut">Sem comentários.</span>'}</p></div>
@@ -716,7 +733,7 @@ function vCad(){if(!isPrin()){S.view='list';return vList()}$('#ttl').textContent
   ${K.map(k=>{const C=ctrsOf(k.id);return `<div class="xl ctda"><div class="ctdh"><label class="lgo" ${bg(k.logo)} title="Trocar o logotipo">${k.logo?'':'logotipo'}<input type="file" accept="image/*" data-up="logo:${esc(k.id)}" aria-label="Logotipo de ${esc(k.nome)}"></label>
      <label class="f w"><span>Contratada</span><input data-cn="${esc(k.id)}" maxlength="120" value="${esc(k.nome)}"></label></div>
      ${C.map(c=>`<button class="kc ctrb" data-a="ctr" data-id="${esc(c.id)}"><span class="kt"><b>Contrato ${esc(c.num||'sem número')}${c.encerrado?' <span class="bd pe">encerrado</span>':''}</b><small>${esc(c.servico||'—')}</small></span><span class="kr"><span>Área:</span><span>${esc(c.area||'—')}</span><span>RDOs:</span><span>${rdosCtr(c.id).filter(o=>o.st!=='rascunho').length}</span></span></button>`).join('')}
-     <button class="btn sm" data-a="novoctr2" data-ct="${esc(k.id)}">+ Novo contrato</button></div>`}).join('')}
+     <div class="row"><button class="btn sm" data-a="novoctr2" data-ct="${esc(k.id)}">+ Novo contrato</button><button class="btn sm" data-a="efcad" data-ct="${esc(k.id)}">Efetivo cadastrado (${ativos(k.id).length})</button></div></div>`}).join('')}
   ${K.length?'':'<p class="mut">Nenhuma contratada cadastrada.</p>'}`;hydrate($('#main'))}
 const linhas=L=>L.map(x=>x.p?`${x.f}; ${x.p}`:x.f).join('\n');
 const parseL=t=>{const out=[],seen=new Set();for(const ln of String(t||'').split(/\n/)){const m=ln.split(/[;\t]/),f=m[0].trim().replace(/\s+/g,' ').slice(0,120),p=num((m[1]||'').trim());if(!f||seen.has(nrm(f)))continue;seen.add(nrm(f));out.push({f,p})}return out.slice(0,200)};
@@ -749,14 +766,29 @@ function vUsers(){$('#ttl').textContent='Usuários e acessos';$('#back').hidden=
   ${K.length?'':'<p class="note">Cadastre as contratadas antes de liberar o pessoal delas.</p>'}
   <button class="btn sm" data-a="ureload" style="margin-top:16px">Atualizar lista</button>`}
 
-function vCrachas(){if(!isCtd()){S.view='list';return vList()}$('#ttl').textContent='Crachás';$('#back').hidden=false;const L=crachas(ME.ct);
-  $('#main').innerHTML=`<h2>Crachás <span class="ct">${L.length}</span></h2><p class="mut">Crachás lidos por NFC e a função de cada pessoa. Um crachá novo é cadastrado na primeira leitura, na aba Efetivo do RDO.</p>
-  ${L.length?L.map(c=>`<div class="urow"><div class="grid"><label class="f"><span>Nome</span><input data-crn="${esc(c.id)}" value="${esc(c.nome)}" maxlength="80"></label><label class="f"><span>Função</span><input data-crf="${esc(c.id)}" value="${esc(c.f)}" maxlength="120"></label></div>
-   <div class="row"><select data-crl="${esc(c.id)}" aria-label="Mão de obra de ${esc(c.nome||c.f)}"><option value="mod"${c.lista==='mod'?' selected':''}>Direta (MOD)</option><option value="moi"${c.lista==='moi'?' selected':''}>Indireta (MOI)</option></select><small class="mut">crachá ${esc(c.sn||'sem nº')}</small><span class="sp"></span><button class="btn sm del" data-crx="${esc(c.id)}">${S.arm==='cr'+c.id?'Toque de novo':'Apagar'}</button></div></div>`).join(''):'<div class="empty"><p class="mut">Nenhum crachá cadastrado ainda.</p></div>'}`}
+function vEfCad(){const ct=isCtd()?ME.ct:S.efCt,ed=isCtd()&&ct===ME.ct;if(!ct||!(ed||isPrin())){S.view='list';return vList()}
+  $('#ttl').textContent='Cadastro do efetivo';$('#back').hidden=false;const P=pessoas(ct),A=P.filter(p=>p.ativo!==false);
+  const known=[...new Set(ctrsOf(ct).flatMap(c=>[...c.mod,...c.moi].map(x=>x.f)).concat(P.map(p=>p.f)))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
+  $('#main').innerHTML=`<h2>Cadastro do efetivo</h2><p class="mut">${ed?'O pessoal da sua empresa. No RDO, marque quem veio ou leia o crachá: o efetivo por função se soma sozinho.':esc(ctdaNome(ct))+' · cadastro feito pela contratada (só leitura)'}</p>
+  <div class="sum efs"><div class="rb"><span class="mut">Ativos</span><span class="n">${A.length}</span></div><div class="rb"><span class="mut">Direta (MOD)</span><span class="n">${A.filter(p=>p.lista==='mod').length}</span></div><div class="rb"><span class="mut">Indireta (MOI)</span><span class="n">${A.filter(p=>p.lista==='moi').length}</span></div><div class="rb"><span class="mut">Com crachá</span><span class="n">${A.filter(p=>p.sn).length}</span></div></div>
+  ${NFC.msg&&S.view==='efcad'?`<p class="nfcm" role="status">${esc(NFC.msg)}</p>`:''}
+  ${ed?`<form class="xl aform" data-pnova><h3>Adicionar pessoa</h3><div class="grid"><label class="f"><span>Nome</span><input name="nome" maxlength="80" autocomplete="off" required></label><label class="f"><span>Função</span><input name="f" list="pfl" maxlength="120" autocomplete="off" required></label>
+    <label class="f"><span>Matrícula na empresa (opcional)</span><input name="mat" maxlength="40" autocomplete="off"></label><label class="f"><span>Mão de obra</span><select name="lista"><option value="mod">Direta (MOD)</option><option value="moi">Indireta (MOI)</option></select></label></div>
+    <datalist id="pfl">${known.map(f=>`<option value="${esc(f)}">`).join('')}</datalist><button class="btn pri sm">Adicionar</button></form>
+   <details class="xl"><summary><b>Colar uma lista do Excel</b></summary><form class="aform" data-plote><p class="mut">Uma pessoa por linha: nome, função, MOD ou MOI e matrícula, separados por tabulação (ao colar do Excel) ou por ponto e vírgula. Só o nome e a função são obrigatórios.</p><textarea name="t" rows="6" placeholder="João Silva; Caldeireiro; MOD; 1234"></textarea><button class="btn sm">Adicionar a lista</button></form></details>`:''}
+  ${P.length>6?`<div class="row"><input type="search" data-eq value="${esc(S.eq||'')}" placeholder="Procurar por nome, função, matrícula ou crachá" aria-label="Procurar no efetivo" style="flex:1"></div>`:''}
+  <div id="plist">${pRows(ct,ed)}</div>`}
+function pRows(ct,ed){const q=nrm(S.eq||''),P=pessoas(ct).filter(p=>!q||nrm([p.nome,p.f,p.mat,p.sn].join(' ')).includes(q)),nfc=ed&&nfcOk();
+  if(!P.length)return `<div class="empty"><p class="mut">${q?'Ninguém encontrado.':'Ninguém cadastrado ainda.'}</p></div>`;
+  return P.map(p=>`<div class="urow pes${p.ativo===false?' ina':''}">${ed&&S.pEd!==p.id?`<div class="pline"><div class="ui"><b>${esc(p.nome||'—')}</b><small>${esc(p.f)} · ${p.lista==='moi'?'MOI':'MOD'}${p.mat?' · matrícula '+esc(p.mat):''}${p.sn?' · com crachá':''}${p.ativo===false?' · desativado':''}</small></div><button class="btn sm" data-ped="${esc(p.id)}">Editar</button></div>`:ed?`<div class="grid"><label class="f"><span>Nome</span><input data-pn="${esc(p.id)}" value="${esc(p.nome)}" maxlength="80"></label><label class="f"><span>Função</span><input data-pf="${esc(p.id)}" list="pfl" value="${esc(p.f)}" maxlength="120"></label>
+     <label class="f"><span>Matrícula</span><input data-pm="${esc(p.id)}" value="${esc(p.mat)}" maxlength="40"></label><label class="f"><span>Mão de obra</span><select data-pl="${esc(p.id)}"><option value="mod"${p.lista==='mod'?' selected':''}>Direta (MOD)</option><option value="moi"${p.lista==='moi'?' selected':''}>Indireta (MOI)</option></select></label></div>
+    <div class="row"><small class="mut">${p.sn?`Crachá ${esc(p.sn)}`:'Sem crachá'}${p.ativo===false?' · desativado':''}</small><span class="sp"></span>${nfc?`<button class="btn sm" data-pcr="${esc(p.id)}">${NFC.on&&NFC.alvo===p.id?'Aproxime o crachá…':p.sn?'Trocar crachá':'Ligar crachá'}</button>`:''}${p.sn?`<button class="btn sm" data-psn="${esc(p.id)}">Tirar crachá</button>`:''}
+     <button class="btn sm" data-pativo="${esc(p.id)}">${p.ativo===false?'Reativar':'Desativar'}</button><button class="btn sm del" data-px="${esc(p.id)}">${S.arm==='px'+p.id?'Toque de novo':'Apagar'}</button><button class="btn sm pri" data-ped="">Pronto</button></div>`
+   :`<div class="ui"><b>${esc(p.nome||'—')}</b><small>${esc(p.f)} · ${p.lista==='moi'?'MOI':'MOD'}${p.mat?' · matrícula '+esc(p.mat):''}${p.sn?' · com crachá':''}${p.ativo===false?' · desativado':''}</small></div>`}</div>`).join('')}
 function render(){render0();dChrome()}
 function render0(){const keep=S.menu&&S.outArm;$('#menu').hidden=true;S.menu=keep;drawMenu();if(AU.st!=='in'){AU.st==='out'?vLogin():AU.st==='pend'?vPend():vBoot();return}
-  if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='crachas'&&!isCtd())S.view='list';if(NFC.on&&!(S.view==='edit'&&S.tab==='efe'))nfcStop(true);
-  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,crachas:vCrachas}[S.view]||vList)();drawMenu();saveNav()}
+  if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
+  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad}[S.view]||vList)();drawMenu();saveNav()}
 function onRemote(){if(AU.st!=='in'||CAM.on)return;const ae=document.activeElement;
   if(ae&&ae.matches&&ae.matches('#main input:not([type=file]),#main textarea')&&S.view!=='list'){clearTimeout(S.remT);S.remT=setTimeout(onRemote,1500);return}
   if(S.view==='edit'&&!docs.has(S.cur))S.view='list';render()}
@@ -941,54 +973,68 @@ addEventListener('popstate',()=>{if(CAM.on)camClose(true)});
   el.addEventListener('wheel',e=>{if(!CAM.s)return;e.preventDefault();camZoom(CAM.z*Math.exp(-e.deltaY/500))},{passive:false});
   v.addEventListener('loadedmetadata',camBox);v.addEventListener('resize',camBox);addEventListener('resize',()=>{if(CAM.on)camBox()})})();
 
-/* ---------- crachás por NFC (Chrome no Android): cada crachá soma uma pessoa na função dela ----------
-   A função vem do texto gravado no crachá (por exemplo “Caldeireiro”, “Nome; Função” ou JSON {"nome","funcao"}) ou, se o crachá
-   só tem o número de série, do cadastro de crachás da contratada (feito na primeira leitura). Cada crachá conta uma vez por RDO. */
-const NFC={on:false,ac:null,msg:'',pend:null};
+/* ---------- presença do efetivo: marcar quem veio (cadastro do efetivo) ou ler o crachá por NFC (Chrome no Android) ----------
+   Cada pessoa presente soma 1 na função dela; o que foi digitado à mão fica separado (m), então ninguém conta duas vezes.
+   A função do crachá vem do cadastro (pelo nº de série) ou do texto gravado nele (“Função”, “Nome; Função” ou JSON {"nome","funcao"}). */
+const NFC={on:false,ac:null,msg:'',pend:null,alvo:''};
 const nfcOk=()=>'NDEFReader' in window&&window.isSecureContext;
 const toque=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
 const funcs=o=>[...new Set([...o.mod.map(x=>x.f),...o.moi.map(x=>x.f)])];
 const guessL=(o,f)=>o.moi.some(x=>nrm(x.f)===nrm(f))?'moi':'mod';
-function nfcCard(o){if(!canEdit(o))return'';const L=o.lidos||[];
-  if(!nfcOk())return toque()?`<div class="nfc off" id="nfc"><b>Crachás por NFC</b><p class="mut">${isIOS()?'O iPhone não deixa sites lerem NFC. Para ler os crachás, use um celular Android com o Chrome.':'Para ler os crachás, abra o app no Chrome de um celular Android e ligue o NFC.'}</p></div>`:'';
-  const p=NFC.pend;
-  return `<div class="nfc${NFC.on?' on':''}" id="nfc"><div class="nfch"><b>Crachás por NFC</b>${L.length?`<span class="ct">${L.length}</span>`:''}${NFC.on?'<span class="pulso" aria-hidden="true"></span>':''}</div>
-  <p class="mut">${NFC.on?'Aproxime cada crachá da parte de trás do celular e segure parado por um instante.':'Leia o crachá de cada pessoa para somar o efetivo por função.'}</p>
+function presList(o,ed){return `<ul>${(o.lidos||[]).map((x,j)=>`<li><span>${esc(x.nome||'Sem nome')}<small>${esc(x.f)} · ${x.lista==='moi'?'MOI':'MOD'}${x.k.startsWith('p:')?'':' · só pelo crachá'}</small></span>${ed?`<button type="button" data-lido="${j}" aria-label="Tirar ${esc(x.nome||x.f)} da presença">${S.arm==='lido'+j?'Tirar?':'✕'}</button>`:''}</li>`).join('')}</ul>`}
+function presCheck(o,P){const on=new Set((o.lidos||[]).map(l=>l.k)),pv=prevRdo(o),pvp=pv&&(pv.lidos||[]).some(l=>l.k.startsWith('p:'));
+  return `<div class="pchk">${P.length>8||pvp?`<div class="row">${P.length>8?'<input type="search" data-pq placeholder="Procurar no efetivo" aria-label="Procurar no efetivo">':''}${pvp?`<button type="button" class="btn sm" data-a="presprev">Mesmas pessoas do RDO nº ${pv.num}</button>`:''}</div>`:''}
+   ${[['mod','Direta (MOD)'],['moi','Indireta (MOI)']].map(([k,t])=>{const G=P.filter(p=>p.lista===k);return G.length?`<h4>${t}</h4>${G.map(p=>`<label class="pck" data-txt="${esc(nrm([p.nome,p.f,p.mat].join(' ')))}"><input type="checkbox" data-pres="${esc(p.id)}"${on.has('p:'+p.id)?' checked':''}><span><b>${esc(p.nome||'Sem nome')}</b><small>${esc(p.f)}${p.mat?' · '+esc(p.mat):''}</small></span></label>`).join('')}`:''}).join('')}</div>`}
+function presCard(o){const ed=canEdit(o),L=o.lidos||[];
+  if(!ed)return L.length?`<details class="xl pres"><summary><b>Presentes neste RDO (${L.length})</b></summary>${presList(o,false)}</details>`:'';
+  const P=ativos(o.ct),nfc=nfcOk(),p=NFC.pend;
+  return `<div class="nfc${NFC.on?' on':''}" id="nfc"><div class="nfch"><b>Presença do efetivo</b>${L.length?`<span class="ct">${L.length}</span>`:''}${NFC.on?'<span class="pulso" aria-hidden="true"></span>':''}</div>
+  <p class="mut">${NFC.on?'Aproxime cada crachá da parte de trás do celular e segure parado por um instante.':P.length?`Marque quem veio${nfc?' ou leia os crachás':''}: o efetivo por função se soma sozinho.`:`Cadastre o pessoal em “Cadastro do efetivo”, no menu ⋮, para marcar quem veio${nfc?'; ou leia os crachás':''}.`}</p>
   ${NFC.msg?`<p class="nfcm" role="status">${esc(NFC.msg)}</p>`:''}
-  ${p?`<form class="nfcreg" data-nfcreg><b>Crachá novo</b><small class="mut">${p.sn?`Nº de série ${esc(p.sn)}. `:''}Diga de quem é: fica guardado para as próximas leituras.</small>
+  ${p?`<form class="nfcreg" data-nfcreg><b>Crachá novo</b><small class="mut">${p.sn?`Nº de série ${esc(p.sn)}. `:''}Diga de quem é: a pessoa entra no cadastro do efetivo com este crachá.</small>
     <label class="f"><span>Nome</span><input name="nome" maxlength="80" value="${esc(p.nome||'')}" autocomplete="off"></label>
     <label class="f"><span>Função</span><input name="f" list="nfcfl" maxlength="120" value="${esc(p.f||'')}" autocomplete="off" required><datalist id="nfcfl">${funcs(o).map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label>
     <div class="row"><label class="chk1"><input type="radio" name="lista" value="mod"${guessL(o,p.f||'')==='mod'?' checked':''}> Direta (MOD)</label><label class="chk1"><input type="radio" name="lista" value="moi"${guessL(o,p.f||'')==='moi'?' checked':''}> Indireta (MOI)</label></div>
     <div class="row"><button class="btn pri sm">Salvar e contar</button><button type="button" class="btn sm" data-a="nfcx">Cancelar</button></div></form>`:''}
-  <div class="row"><button class="btn${NFC.on?'':' pri'}" data-a="nfc">${NFC.on?'Parar a leitura':'Ler crachás'}</button></div>
-  ${L.length?`<details class="lidos"${S.lidosOpen?' open':''}><summary>Lidos neste RDO (${L.length})</summary><ul>${L.map((x,j)=>`<li><span>${esc(x.nome||'Sem nome')}<small>${esc(x.f)} · ${x.lista==='moi'?'MOI':'MOD'}</small></span><button type="button" data-lido="${j}" aria-label="Desfazer a leitura de ${esc(x.nome||x.f)}">${S.arm==='lido'+j?'Desfazer?':'✕'}</button></li>`).join('')}</ul></details>`:''}</div>`}
-function drawNfc(o){const el=$('#nfc');if(el&&o)el.outerHTML=nfcCard(o)}
-async function nfcStart(){const o=docs.get(S.cur);if(!nfcOk()||!canEdit(o)||NFC.on)return;NFC.msg='';
+  <div class="row">${P.length?`<button class="btn${S.presOpen?'':' pri'}" data-a="presab">${S.presOpen?'Fechar a lista':'Marcar quem veio'}</button>`:''}${nfc?`<button class="btn" data-a="nfc">${NFC.on?'Parar a leitura':'Ler crachás'}</button>`:''}</div>
+  ${!nfc&&toque()?`<p class="note">${isIOS()?'O iPhone não deixa sites lerem NFC: marque a presença pela lista.':'Para ler crachás, use o Chrome de um celular Android com o NFC ligado.'}</p>`:''}
+  ${S.presOpen&&P.length?presCheck(o,P):''}
+  ${L.length?`<details class="lidos"${S.lidosOpen?' open':''}><summary>Presentes neste RDO (${L.length})</summary>${presList(o,true)}</details>`:''}</div>`}
+const nfcCard=presCard;
+function drawNfc(o){const el=$('#nfc');if(el&&o)el.outerHTML=presCard(o)}
+function presAdd(o,p,via){const k='p:'+p.id;if((o.lidos||[]).some(x=>x.k===k))return false;o.lidos.push({k,nome:p.nome,f:p.f,lista:p.lista,em:Date.now()});return true}
+function presSet(o,id,on){const p=docs.get(id);if(!p||p.kind!=='cracha'||p.ct!==o.ct)return;if(on)presAdd(o,p);else o.lidos=o.lidos.filter(x=>x.k!=='p:'+id);recount(o);persist(o)}
+async function nfcStart(alvo){if(!nfcOk()||NFC.on)return;const o=docs.get(S.cur);if(alvo?!isCtd():!canEdit(o))return;NFC.msg='';NFC.alvo=alvo||'';
   try{const r=new NDEFReader(),ac=new AbortController();await r.scan({signal:ac.signal});NFC.on=true;NFC.ac=ac;
-    r.onreading=e=>nfcRead(e);r.onreadingerror=()=>{NFC.msg='Não deu para ler este crachá. Segure parado na parte de trás do celular; se continuar, o crachá pode não ser compatível com NFC.';drawNfc(docs.get(S.cur))}}
-  catch(e){NFC.on=false;NFC.msg=e&&e.name==='NotAllowedError'?'O NFC não foi liberado. Toque de novo em “Ler crachás” e permita o NFC.':e&&e.name==='NotSupportedError'?'Este celular não tem NFC, ou o NFC está desligado nas configurações.':'Não foi possível ligar o NFC.'}
-  drawNfc(o)}
-function nfcStop(quiet){if(NFC.ac){try{NFC.ac.abort()}catch(e){}}NFC.on=false;NFC.ac=null;NFC.pend=null;if(!quiet){NFC.msg='';drawNfc(docs.get(S.cur))}}
+    r.onreading=e=>nfcRead(e);r.onreadingerror=()=>{NFC.msg='Não deu para ler este crachá. Segure parado na parte de trás do celular; se continuar, o crachá pode não ser compatível com NFC.';nfcDraw()}}
+  catch(e){NFC.on=false;NFC.alvo='';NFC.msg=e&&e.name==='NotAllowedError'?'O NFC não foi liberado. Toque de novo e permita o NFC.':e&&e.name==='NotSupportedError'?'Este celular não tem NFC, ou o NFC está desligado nas configurações.':'Não foi possível ligar o NFC.'}
+  nfcDraw()}
+function nfcDraw(){if(S.view==='efcad')vEfCad();else drawNfc(docs.get(S.cur))}
+function nfcStop(quiet){if(NFC.ac){try{NFC.ac.abort()}catch(e){}}NFC.on=false;NFC.ac=null;NFC.pend=null;NFC.alvo='';if(!quiet){NFC.msg='';nfcDraw()}}
 function badgeInfo(recs,o){const T=[];
   for(const r of recs||[]){try{if(['text','unknown'].includes(r.recordType)||(r.recordType==='mime'&&/json|text/.test(r.mediaType||'')))T.push(new TextDecoder(r.encoding||'utf-8').decode(r.data))}catch(e){}}
-  for(const t of T){try{const j=JSON.parse(t),f=String(j.funcao||j['função']||j.cargo||j.f||'').trim().slice(0,120);if(f)return{nome:String(j.nome||j.n||'').trim().slice(0,80),f,lista:j.lista==='moi'||j.lista==='mod'?j.lista:''}}catch(e){}}
+  for(const t of T){try{const j=JSON.parse(t),f=String(j.funcao||j['função']||j.cargo||j.f||'').trim().slice(0,120);if(f)return{nome:String(j.nome||j.n||'').trim().slice(0,80),f,lista:j.lista==='moi'||j.lista==='mod'?j.lista:'',mat:String(j.matricula||j['matrícula']||j.mat||'').trim().slice(0,40)}}catch(e){}}
   const all=T.join('\n'),lab=all.match(/fun[cç][aã]o\s*:\s*([^\n;|]+)/i),nm=all.match(/nome\s*:\s*([^\n;|]+)/i);if(lab)return{nome:nm?nm[1].trim().slice(0,80):'',f:lab[1].trim().slice(0,120),lista:''};
   const parts=all.split(/\r?\n|[;|]| - /).map(x=>x.trim()).filter(Boolean);if(!parts.length)return null;
-  const known=funcs(o),fi=parts.findIndex(x=>known.some(k=>nrm(k)===nrm(x)));
+  const known=o?funcs(o):[],fi=parts.findIndex(x=>known.some(k=>nrm(k)===nrm(x)));
   if(fi>=0)return{nome:parts.filter((_,i)=>i!==fi).join(' ').slice(0,80),f:known.find(k=>nrm(k)===nrm(parts[fi])),lista:''};
   return{pend:true,nome:parts.length>1?parts[0].slice(0,80):'',f:parts[parts.length-1].slice(0,120)}}
-function nfcRead(e){const o=docs.get(S.cur);if(!canEdit(o)||S.view!=='edit'){nfcStop(true);return}
-  const sn=String(e.serialNumber||'').toLowerCase().slice(0,80),inf=badgeInfo(e.message&&e.message.records,o);
-  if(inf&&!inf.pend){countBadge(o,{nome:inf.nome,f:inf.f,lista:inf.lista||guessL(o,inf.f)},sn||'t:'+nrm(inf.nome+'|'+inf.f));return}
-  const reg=sn&&crachas(o.ct).find(c=>c.sn===sn);if(reg){countBadge(o,{nome:reg.nome,f:reg.f,lista:reg.lista},sn);return}
+function novaPessoa(ct,d){const p=norm({id:nid(),kind:'cracha',ct,created:Date.now(),nome:d.nome||'',f:d.f,lista:d.lista==='moi'?'moi':'mod',mat:d.mat||'',sn:d.sn||'',ativo:true});persist(p);return p}
+function nfcRead(e){const sn=String(e.serialNumber||'').toLowerCase().slice(0,80);
+  if(NFC.alvo){const p=docs.get(NFC.alvo);if(!p||!sn){NFC.msg=sn?'':'Este crachá não informa o número de série.';nfcStop(true);vEfCad();return}
+    for(const x of pessoas(p.ct))if(x.sn===sn&&x.id!==p.id){x.sn='';persist(x)}p.sn=sn;persist(p);NFC.msg=`Crachá ligado a ${p.nome||p.f}.`;nfcStop(true);vEfCad();try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}return}
+  const o=docs.get(S.cur);if(!canEdit(o)||S.view!=='edit'){nfcStop(true);return}
+  const reg=sn&&pessoas(o.ct).find(c=>c.sn===sn);if(reg){countBadge(o,reg);return}
+  const inf=badgeInfo(e.message&&e.message.records,o);
+  if(inf&&!inf.pend&&inf.nome){countBadge(o,novaPessoa(o.ct,{nome:inf.nome,f:inf.f,lista:inf.lista||guessL(o,inf.f),mat:inf.mat,sn}));return}
+  if(inf&&!inf.pend){countAnon(o,{nome:'',f:inf.f,lista:inf.lista||guessL(o,inf.f)},sn?'s:'+sn:'t:'+nrm(inf.f)+':'+Date.now());return}
   if(!sn&&!inf){NFC.msg='O crachá não tem número de série nem função gravada.';drawNfc(o);return}
   NFC.pend={sn,nome:inf?inf.nome:'',f:inf?inf.f:''};NFC.msg='';drawNfc(o);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(x){}}
-function countBadge(o,b,key){o.lidos=o.lidos||[];const ja=o.lidos.find(x=>x.k===key);
-  if(ja){NFC.msg=`Já contado neste RDO: ${ja.nome||ja.f}.`;drawNfc(o);return}
-  const L=o[b.lista==='moi'?'moi':'mod'];let x=L.find(y=>nrm(y.f)===nrm(b.f));if(!x){x={f:b.f,p:0,r:0};L.push(x)}x.r=Math.min(9999,(x.r||0)+1);
-  o.lidos.push({k:key,nome:b.nome||'',f:x.f,lista:b.lista==='moi'?'moi':'mod',em:Date.now()});NFC.pend=null;NFC.msg=`${b.nome?b.nome+' — ':''}${x.f}: contado(a).`;persist(o);
-  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(S.view==='edit'&&S.tab==='efe'&&S.cur===o.id)tEfe(o)}
-function undoLido(o,j){const x=(o.lidos||[])[j];if(!x)return;o.lidos.splice(j,1);const r=o[x.lista].find(y=>nrm(y.f)===nrm(x.f));if(r&&r.r>0)r.r--;NFC.msg=`Leitura desfeita: ${x.nome||x.f}.`;persist(o);tEfe(o)}
+function countBadge(o,p){if(p.ativo===false){p.ativo=true;persist(p)}const ok=presAdd(o,p);NFC.pend=null;NFC.msg=ok?`${p.nome?p.nome+' — ':''}${p.f}: presente.`:`Já está presente neste RDO: ${p.nome||p.f}.`;
+  if(ok){recount(o);persist(o);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}if(S.view==='edit'&&S.tab==='efe'&&S.cur===o.id)tEfe(o)}
+function countAnon(o,b,key){if((o.lidos||[]).some(x=>x.k===key)){NFC.msg=`Já contado neste RDO: ${b.f}.`;drawNfc(o);return}
+  o.lidos.push({k:key,nome:b.nome||'',f:b.f,lista:b.lista,em:Date.now()});recount(o);NFC.pend=null;NFC.msg=`${b.f}: contado(a).`;persist(o);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(S.view==='edit'&&S.tab==='efe'&&S.cur===o.id)tEfe(o)}
+function undoLido(o,j){const x=(o.lidos||[])[j];if(!x)return;o.lidos.splice(j,1);recount(o);NFC.msg=`${x.nome||x.f}: saiu da presença.`;persist(o);tEfe(o)}
 
 /* ---------- ações do RDO ---------- */
 const pT=new Map();
@@ -1013,9 +1059,9 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('#mnu,#menu')){S.menu=false;drawMenu()}},true);
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-a],[data-open],[data-tab],[data-atab],[data-atipo],[data-ua],[data-tempo],[data-ef],[data-efx],[data-rmev],[data-lido],[data-crx]');if(!t)return;
+  const t=e.target.closest('[data-a],[data-open],[data-tab],[data-atab],[data-atipo],[data-ua],[data-tempo],[data-ef],[data-efx],[data-rmev],[data-lido],[data-px],[data-pativo],[data-pcr],[data-psn],[data-ped]');if(!t)return;
   const a=t.dataset.a,o=docs.get(S.cur);if(S.outArm&&a!=='sair')S.outArm=false;
-  if(S.arm&&a!==S.arm&&!(t.dataset.rmev!==undefined&&S.arm.startsWith('ev'))&&!(t.dataset.lido!==undefined&&S.arm.startsWith('lido'))&&!(t.dataset.crx&&S.arm.startsWith('cr')))S.arm='';
+  if(S.arm&&a!==S.arm&&!(t.dataset.rmev!==undefined&&S.arm.startsWith('ev'))&&!(t.dataset.lido!==undefined&&S.arm.startsWith('lido'))&&!(t.dataset.px&&S.arm.startsWith('px')))S.arm='';
   if(a==='menu'){S.menu=!S.menu;drawMenu();return}
   if(S.menu&&t.closest('#mnu')&&a!=='sair'){S.menu=false;drawMenu()}
   if(t.dataset.atab){AU.tab=t.dataset.atab;AU.err='';AU.msg='';vLogin();return}
@@ -1024,19 +1070,27 @@ document.addEventListener('click',async e=>{
   if(t.dataset.open){S.cur=t.dataset.open;S.view='edit';S.tab='dia';render();scrollTo(0,0);return}
   if(t.dataset.tab){S.tab=t.dataset.tab;vEdit();return}
   if(t.dataset.tempo){if(!canEdit(o))return;const k=t.dataset.tempo,v=t.dataset.v;o.tempo[k]=o.tempo[k]===v?'':v;persist(o);tDia(o);return}
-  if(t.dataset.ef){if(!canEdit(o))return;const x=(o[t.dataset.ef]||[])[+t.dataset.j];if(!x)return;x.r=Math.max(0,Math.min(9999,(x.r||0)+(+t.dataset.d)));persistSoon(o);const inp=t.parentNode.querySelector('input');if(inp)inp.value=x.r;efRefresh(o);
-    const fx=t.closest('.efr')&&t.closest('.efr').querySelector('.efx');if(fx&&x.r)fx.remove();return}
+  if(t.dataset.ef){if(!canEdit(o))return;const x=(o[t.dataset.ef]||[])[+t.dataset.j];if(!x)return;x.m=Math.max(0,Math.min(9999,(x.m||0)+(+t.dataset.d)));recount(o);persistSoon(o);const inp=t.parentNode.querySelector('input');if(inp)inp.value=x.r;efRefresh(o);
+    const mn=t.parentNode.querySelector('[data-d="-1"]');if(mn)mn.disabled=!(x.m>0);const fx=t.closest('.efr')&&t.closest('.efr').querySelector('.efx');if(fx&&x.r)fx.remove();return}
   if(t.dataset.efx){if(!canEdit(o))return;(o[t.dataset.efx]||[]).splice(+t.dataset.j,1);persist(o);tEfe(o);return}
   if(t.dataset.rmev!==undefined){if(!canEdit(o))return;const f=o.fotos[+t.dataset.rmev];if(!f)return;if(S.arm!=='ev'+f.id){S.arm='ev'+f.id;tFot(o);return}S.arm='';o.fotos.splice(+t.dataset.rmev,1);rmPhoto(f.id,o.ct);persist(o);tFot(o);return}
   if(t.dataset.lido!==undefined){if(!canEdit(o))return;const j=+t.dataset.lido;S.lidosOpen=true;if(S.arm!=='lido'+j){S.arm='lido'+j;drawNfc(o);return}S.arm='';undoLido(o,j);return}
-  if(t.dataset.crx){const c=docs.get(t.dataset.crx);if(!c||c.kind!=='cracha'||!isCtd()||c.ct!==ME.ct)return;if(S.arm!=='cr'+c.id){S.arm='cr'+c.id;vCrachas();return}S.arm='';rmDoc(c);vCrachas();st('Crachá apagado');return}
+  if(t.dataset.ped!==undefined){S.pEd=t.dataset.ped;const l=$('#plist');if(l)l.innerHTML=pRows(isCtd()?ME.ct:S.efCt,isCtd());return}
+  const pp=docs.get(t.dataset.px||t.dataset.pativo||t.dataset.pcr||t.dataset.psn||'');
+  if(pp&&pp.kind==='cracha'){if(!isCtd()||pp.ct!==ME.ct)return;
+    if(t.dataset.px){if(S.arm!=='px'+pp.id){S.arm='px'+pp.id;vEfCad();return}S.arm='';rmDoc(pp);vEfCad();st('Pessoa apagada do cadastro');return}
+    if(t.dataset.pativo){pp.ativo=pp.ativo===false;persist(pp);vEfCad();return}
+    if(t.dataset.psn){pp.sn='';persist(pp);vEfCad();return}
+    if(t.dataset.pcr){if(NFC.on){const was=NFC.alvo;nfcStop(true);if(was===pp.id){vEfCad();return}}nfcStart(pp.id);return}}
   if(['enviar','aprovar','devolver','reabrir','delrdo'].includes(a)){if(o)rdoAct(a,t,o);return}
   if(a==='home'){S.view='list';render();scrollTo(0,0)}
   else if(a==='fs'){S.fs=t.dataset.k;render()}
   else if(a==='novo'){const L=ctrsOf(ME.ct).filter(c=>!c.encerrado);if(!L.length)return;if(L.length===1){const r=newRdo(L[0]);S.cur=r.id;S.view='edit';S.tab='dia'}else S.view='novo';render();scrollTo(0,0)}
   else if(a==='novoctr'){const c=docs.get(t.dataset.id);if(c&&isCtd()&&c.ct===ME.ct){const r=newRdo(c);S.cur=r.id;S.view='edit';S.tab='dia';render();scrollTo(0,0)}}
   else if(a==='cad'){S.view='cad';render();scrollTo(0,0)}
-  else if(a==='crachas'){S.view='crachas';render();scrollTo(0,0)}
+  else if(a==='efcad'){S.efCt=t.dataset.ct||'';S.eq='';S.pEd='';NFC.msg='';S.view='efcad';render();scrollTo(0,0)}
+  else if(a==='presab'&&o){S.presOpen=!S.presOpen;drawNfc(o)}
+  else if(a==='presprev'&&canEdit(o)){const pv=prevRdo(o);if(!pv)return;let n=0;for(const l of pv.lidos||[]){if(!l.k.startsWith('p:'))continue;const p=docs.get(l.k.slice(2));if(p&&p.ativo!==false&&presAdd(o,p))n++}recount(o);persist(o);NFC.msg=`${pl(n,'pessoa marcada','pessoas marcadas')} como no RDO nº ${pv.num}.`;tEfe(o)}
   else if(a==='nfc'){if(NFC.on)nfcStop();else nfcStart()}
   else if(a==='nfcx'){NFC.pend=null;NFC.msg='';drawNfc(o)}
   else if(a==='ctr'){S.cur=t.dataset.id;S.view='ctr';render();scrollTo(0,0)}
@@ -1049,7 +1103,8 @@ document.addEventListener('click',async e=>{
   else if(a==='inst'&&BIP){const p=BIP;BIP=null;try{p.prompt();await p.userChoice}catch(err){}vList()}
   else if(a==='instno'){instNo=true;try{localStorage.setItem('rdoContratadas.instNo','1')}catch(err){}vList()}
   else if(a==='efonly'&&o){S.efOnly=!S.efOnly;tEfe(o)}
-  else if(a==='efprev'&&canEdit(o)){const p=prevRdo(o);if(!p)return;for(const [k] of LISTAS){const m=new Map(p[k].map(x=>[nrm(x.f),x.r]));o[k].forEach(x=>{if(m.has(nrm(x.f)))x.r=m.get(nrm(x.f))});p[k].forEach(x=>{if(x.r&&!o[k].some(y=>nrm(y.f)===nrm(x.f)))o[k].push({f:x.f,p:x.p,r:x.r})})}persist(o);tEfe(o);st(`Quantidades do RDO nº ${p.num} repetidas`)}
+  else if(a==='efprev'&&canEdit(o)){const p=prevRdo(o);if(!p)return;for(const [k] of LISTAS){const m=new Map(p[k].map(x=>[nrm(x.f),x.m||0]));o[k].forEach(x=>{if(m.has(nrm(x.f)))x.m=m.get(nrm(x.f))});p[k].forEach(x=>{if(x.m&&!o[k].some(y=>nrm(y.f)===nrm(x.f)))o[k].push({f:x.f,p:x.p,r:0,m:x.m})})}
+    for(const l of p.lidos||[]){if(!l.k.startsWith('p:'))continue;const q=docs.get(l.k.slice(2));if(q&&q.ativo!==false)presAdd(o,q)}recount(o);persist(o);tEfe(o);st(`Efetivo do RDO nº ${p.num} repetido`)}
   else if(a==='pdf'&&o)baixarPdf(o,t);
   else if(a==='cam')camOpen(t.dataset.t);
   else if(a==='camx')camClose();
@@ -1058,15 +1113,23 @@ document.addEventListener('click',async e=>{
   else if(a==='camtorch'&&CAM.s&&CAM.tc){CAM.torch=!CAM.torch;t.setAttribute('aria-pressed',String(CAM.torch));CAM.s.getVideoTracks()[0].applyConstraints(camAdv()).catch(()=>{})}
   else if(a==='exp'&&isAdm())backup(t);
   else if(a==='imp'&&isAdm())$('#imp').click()});
-$('#back').onclick=()=>{S.view=S.view==='ctr'?'cad':'list';S.arm='';render();scrollTo(0,0)};
+$('#back').onclick=()=>{S.view=S.view==='ctr'||(S.view==='efcad'&&isPrin())?'cad':'list';S.arm='';render();scrollTo(0,0)};
 document.addEventListener('submit',e=>{const f=e.target;
   if(f.id==='fauth'){e.preventDefault();doAuth(f);return}
   if(f.dataset.efadd){e.preventDefault();const o=docs.get(S.cur),k=f.dataset.efadd,v=String(new FormData(f).get('f')||'').trim().replace(/\s+/g,' ').slice(0,120);if(!canEdit(o)||!v||!o[k])return;
     if(o[k].some(x=>nrm(x.f)===nrm(v))){st('Já está na lista');return}o[k].push({f:v,p:0,r:0});persist(o);tEfe(o);return}
   if(f.dataset.nfcreg!==undefined){e.preventDefault();const o=docs.get(S.cur),p=NFC.pend;if(!canEdit(o)||!p)return;const d=new FormData(f),nome=String(d.get('nome')||'').trim().replace(/\s+/g,' ').slice(0,80),fn=String(d.get('f')||'').trim().replace(/\s+/g,' ').slice(0,120);
     if(!fn){NFC.msg='Escreva a função da pessoa.';drawNfc(o);return}const known=funcs(o).find(k=>nrm(k)===nrm(fn)),f2=known||fn,lista=known?guessL(o,known):d.get('lista')==='moi'?'moi':'mod';
-    if(p.sn){const c=crachas(o.ct).find(x=>x.sn===p.sn)||{id:nid(),kind:'cracha',ct:o.ct,sn:p.sn,created:Date.now()};Object.assign(c,{nome,f:f2,lista});persist(c)}
-    countBadge(o,{nome,f:f2,lista},p.sn||'t:'+nrm(nome+'|'+f2));return}
+    const ex=p.sn&&pessoas(o.ct).find(x=>x.sn===p.sn);if(ex){Object.assign(ex,{nome,f:f2,lista});persist(ex);countBadge(o,ex);return}
+    countBadge(o,novaPessoa(o.ct,{nome,f:f2,lista,sn:p.sn}));return}
+  if(f.dataset.pnova!==undefined){e.preventDefault();if(!isCtd())return;const d=new FormData(f),nome=String(d.get('nome')||'').trim().replace(/\s+/g,' ').slice(0,80),fn=String(d.get('f')||'').trim().replace(/\s+/g,' ').slice(0,120);
+    if(nome.length<2||!fn){st('Escreva o nome e a função');return}if(pessoas(ME.ct).some(x=>nrm(x.nome)===nrm(nome)&&nrm(x.f)===nrm(fn))){st('Esta pessoa já está no cadastro');return}
+    novaPessoa(ME.ct,{nome,f:fn,lista:d.get('lista'),mat:String(d.get('mat')||'').trim().slice(0,40)});vEfCad();st(`${nome} cadastrado(a)`);const x=$('[data-pnova] [name=nome]');if(x)x.focus();return}
+  if(f.dataset.plote!==undefined){e.preventDefault();if(!isCtd())return;const moi=new Set(ctrsOf(ME.ct).flatMap(c=>c.moi.map(x=>nrm(x.f)))),have=new Set(pessoas(ME.ct).map(x=>nrm(x.nome)+'|'+nrm(x.f)));let n=0,dup=0;
+    for(const ln of String(new FormData(f).get('t')||'').split(/\r?\n/)){const c=ln.split(/\t|;/).map(x=>x.trim().replace(/\s+/g,' '));const nome=(c[0]||'').slice(0,80),fn=(c[1]||'').slice(0,120);if(nome.length<2||!fn)continue;
+      const key=nrm(nome)+'|'+nrm(fn);if(have.has(key)){dup++;continue}have.add(key);const tp=nrm(c[2]||''),lista=/^moi|indir/.test(tp)?'moi':/^mod|dir/.test(tp)?'mod':moi.has(nrm(fn))?'moi':'mod';
+      novaPessoa(ME.ct,{nome,f:fn,lista,mat:(c[3]||'').slice(0,40)});n++}
+    vEfCad();st(`${pl(n,'pessoa adicionada','pessoas adicionadas')}${dup?` · ${pl(dup,'já estava','já estavam')} no cadastro`:''}`);return}
   if(f.dataset.novactda!==undefined){e.preventDefault();const v=String(new FormData(f).get('nome')||'').trim().replace(/\s+/g,' ').slice(0,120);if(!isPrin()||v.length<2){st('Escreva o nome da contratada');return}
     const id=nid();persist({id,kind:'ctda',ct:id,nome:v,logo:null,created:Date.now()});vCad();st('Contratada cadastrada');return}
   if(f.dataset.emp!==undefined){e.preventDefault();if(!isAdm())return;const d=new FormData(f),n=String(d.get('nome')||'').trim().slice(0,80)||EMP0,r=String(d.get('rodape')||'').trim().slice(0,300);
@@ -1077,15 +1140,19 @@ $('#main').addEventListener('input',e=>{const el=e.target,o=docs.get(S.cur);
   if(el.dataset.k&&o&&o.kind==='rdo'){const k=el.dataset.k;if(k==='coment'?!canReview(o):!canEdit(o))return;
     if(k==='num'){const n=num(el.value);if(n){o.num=n;o.numMan=true;$('#ttl').textContent=`RDO nº ${n}`;persistSoon(o)}return}if(k==='data')return;
     o[k]=el.value.slice(0,k==='turno'?80:k==='coment'?8000:20000);persistSoon(o);return}
-  if(el.dataset.efv&&canEdit(o)){const x=(o[el.dataset.efv]||[])[+el.dataset.j];if(x){x.r=Math.min(9999,Math.max(0,Math.round(+el.value)||0));persistSoon(o);efRefresh(o)}return}
+  if(el.dataset.efv&&canEdit(o)){const k=el.dataset.efv,x=(o[k]||[])[+el.dataset.j];if(x){x.m=Math.max(0,Math.min(9999,Math.round(+el.value)||0)-presN(o,k,x.f));recount(o);persistSoon(o);efRefresh(o)}return}
   if(el.dataset.leg!==undefined&&canEdit(o)){const f=o.fotos[+el.dataset.leg];if(f){f.leg=el.value.slice(0,300);persistSoon(o)}return}
   if(el.dataset.ck&&o&&o.kind==='ctr'&&isPrin()&&(el.type==='text'||!el.type)){o[el.dataset.ck]=el.value.slice(0,400);persistSoon(o);return}
   if(el.dataset.cn&&isPrin()){const k=docs.get(el.dataset.cn);if(k&&k.kind==='ctda'){k.nome=el.value.slice(0,120);persistSoon(k)}return}
-  const cr=docs.get(el.dataset.crn||el.dataset.crf||'');if(cr&&cr.kind==='cracha'&&isCtd()&&cr.ct===ME.ct){if(el.dataset.crn)cr.nome=el.value.slice(0,80);else cr.f=el.value.slice(0,120);persistSoon(cr)}});
+  if(el.dataset.pq!==undefined){const q=nrm(el.value);document.querySelectorAll('.pck').forEach(x=>{x.hidden=!!q&&!String(x.dataset.txt||'').includes(q)});return}
+  if(el.dataset.eq!==undefined){S.eq=el.value;const l=$('#plist');if(l)l.innerHTML=pRows(isCtd()?ME.ct:S.efCt,isCtd());return}
+  const cr=docs.get(el.dataset.pn||el.dataset.pf||el.dataset.pm||'');if(cr&&cr.kind==='cracha'&&isCtd()&&cr.ct===ME.ct){if(el.dataset.pn)cr.nome=el.value.slice(0,80);else if(el.dataset.pf)cr.f=el.value.slice(0,120);else cr.mat=el.value.slice(0,40);persistSoon(cr)}});
 document.addEventListener('change',e=>{const el=e.target,o=docs.get(S.cur);
   if(el.type==='file'&&el.dataset.up){const files=[...el.files],kind=el.dataset.up;el.value='';if(files.length)addFiles(kind,files);return}
   if(el.dataset.usel){S.usel[el.dataset.usel]=el.value;return}
-  if(el.dataset.crl){const c=docs.get(el.dataset.crl);if(c&&c.kind==='cracha'&&isCtd()&&c.ct===ME.ct){c.lista=el.value==='moi'?'moi':'mod';persist(c)}return}
+  if(el.dataset.pl){const c=docs.get(el.dataset.pl);if(c&&c.kind==='cracha'&&isCtd()&&c.ct===ME.ct){c.lista=el.value==='moi'?'moi':'mod';persist(c)}return}
+  if(el.dataset.pres&&canEdit(o)){presSet(o,el.dataset.pres,el.checked);S.lidosOpen=false;const y=scrollY;tEfe(o);scrollTo(0,y);return}
+  if(el.dataset.efv&&canEdit(o)){tEfe(o);return}
   if(el.dataset.k==='data'&&canEdit(o)){o.data=isDate(el.value)?el.value:'';autoNum(o);persist(o);$('#ttl').textContent=`RDO nº ${o.num||'—'}`;tDia(o);return}
   if(el.dataset.k==='num'&&canEdit(o)){if(!num(el.value)){o.numMan=false;autoNum(o)}persist(o);tDia(o);return}
   if(el.dataset.ck&&o&&o.kind==='ctr'&&isPrin()){const k=el.dataset.ck;o[k]=['ini','fim','prorrog'].includes(k)?(isDate(el.value)?el.value:''):['hIni','hFim','iIni','iFim'].includes(k)?(isHora(el.value)?el.value:''):el.value.slice(0,400);persist(o);return}
