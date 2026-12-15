@@ -1,0 +1,182 @@
+rules_version = '2';
+// Regras de segurança dos apps Inspeção Estrutural, Inspeção IA (prefixo ia_) e RDO Contratadas (prefixo rdo_), no mesmo Firestore.
+// Só quem tem cadastro ATIVO lê e grava inspeções, fotos e o modelo do relatório.
+// Cada pessoa cria o próprio cadastro como "pendente"; o primeiro cadastro do app vira administrador.
+// "Esqueci a senha" cria uma conta nova para a mesma matrícula, que só vale depois que um administrador aprova.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function meDoc() { return get(userPath(request.auth.uid)); }
+    function ativo() { return signedIn() && exists(userPath(request.auth.uid)) && meDoc().data.status == 'ativo'; }
+    function admin() { return ativo() && meDoc().data.role == 'admin'; }
+    function semAdmin() { return !exists(/databases/$(database)/documents/config/admin); }
+    function matOk(m) { return m is string
+      && request.auth.token.email.split('@')[1] == 'matricula.example.com'
+      && request.auth.token.email.split('@')[0].split('[+]')[0] == m; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['mat', 'nome', 'role', 'status', 'criado', 'reset', 'conta'])
+        && matOk(request.resource.data.mat)
+        && (!('conta' in request.resource.data) || request.resource.data.conta == request.auth.token.email)
+        && (!('reset' in request.resource.data) || (request.resource.data.reset == true && request.resource.data.role == 'user'))
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 80
+        && ((request.resource.data.role == 'user' && request.resource.data.status == 'pendente')
+            || (request.resource.data.role == 'admin' && request.resource.data.status == 'ativo' && semAdmin()
+                && getAfter(/databases/$(database)/documents/config/admin).data.uid == request.auth.uid));
+      allow update: if admin() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'role', 'nome'])
+        && request.resource.data.status in ['pendente', 'ativo', 'inativo']
+        && request.resource.data.role in ['user', 'admin'];
+      allow delete: if admin() && request.auth.uid != uid;
+    }
+
+    match /contas/{m} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    match /config/{k} {
+      allow read: if (k == 'admin' && signedIn()) || ativo();
+      allow create: if k == 'admin' && signedIn() && semAdmin()
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(userPath(request.auth.uid)).data.role == 'admin';
+      allow write: if admin() && k in ['modelo', 'modeloInfo'];
+    }
+
+    match /docs/{id} {
+      allow read: if ativo();
+      allow create, update: if ativo()
+        && request.resource.data.keys().hasOnly(['kind', 'j', 'updated', 'del', 'by', 'byNome', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.ts == request.time
+        && request.resource.data.j is string;
+      allow delete: if admin();
+    }
+
+    match /fotos/{id} {
+      allow read: if ativo();
+      allow create, update: if ativo()
+        && request.resource.data.keys().hasOnly(['data', 'w', 'h', 'by', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.data is string;
+      allow delete: if ativo();
+    }
+
+    // ----- Cópia de teste com IA: as mesmas regras, com as coleções separadas (prefixo ia_) -----
+    function iaUserPath(uid) { return /databases/$(database)/documents/ia_users/$(uid); }
+    function iaMe() { return get(iaUserPath(request.auth.uid)); }
+    function iaAtivo() { return signedIn() && exists(iaUserPath(request.auth.uid)) && iaMe().data.status == 'ativo'; }
+    function iaAdmin() { return iaAtivo() && iaMe().data.role == 'admin'; }
+    function iaSemAdmin() { return !exists(/databases/$(database)/documents/ia_config/admin); }
+
+    match /ia_users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || iaAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['mat', 'nome', 'role', 'status', 'criado', 'reset', 'conta'])
+        && matOk(request.resource.data.mat)
+        && (!('conta' in request.resource.data) || request.resource.data.conta == request.auth.token.email)
+        && (!('reset' in request.resource.data) || (request.resource.data.reset == true && request.resource.data.role == 'user'))
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 80
+        && ((request.resource.data.role == 'user' && request.resource.data.status == 'pendente')
+            || (request.resource.data.role == 'admin' && request.resource.data.status == 'ativo' && iaSemAdmin()
+                && getAfter(/databases/$(database)/documents/ia_config/admin).data.uid == request.auth.uid));
+      allow update: if iaAdmin() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'role', 'nome'])
+        && request.resource.data.status in ['pendente', 'ativo', 'inativo']
+        && request.resource.data.role in ['user', 'admin'];
+      allow delete: if iaAdmin() && request.auth.uid != uid;
+    }
+
+    match /ia_contas/{m} {
+      allow read: if true;
+      allow write: if iaAdmin();
+    }
+
+    match /ia_config/{k} {
+      allow read: if (k == 'admin' && signedIn()) || iaAtivo();
+      allow create: if k == 'admin' && signedIn() && iaSemAdmin()
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(iaUserPath(request.auth.uid)).data.role == 'admin';
+      allow write: if iaAdmin() && k in ['modelo', 'modeloInfo'];
+    }
+
+    match /ia_docs/{id} {
+      allow read: if iaAtivo();
+      allow create, update: if iaAtivo()
+        && request.resource.data.keys().hasOnly(['kind', 'j', 'updated', 'del', 'by', 'byNome', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.ts == request.time
+        && request.resource.data.j is string;
+      allow delete: if iaAdmin();
+    }
+
+    match /ia_fotos/{id} {
+      allow read: if iaAtivo();
+      allow create, update: if iaAtivo()
+        && request.resource.data.keys().hasOnly(['data', 'w', 'h', 'by', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.data is string;
+      allow delete: if iaAtivo();
+    }
+
+    // ----- RDO Contratadas: as mesmas regras, com as coleções separadas (prefixo rdo_) -----
+    function rdoUserPath(uid) { return /databases/$(database)/documents/rdo_users/$(uid); }
+    function rdoMe() { return get(rdoUserPath(request.auth.uid)); }
+    function rdoAtivo() { return signedIn() && exists(rdoUserPath(request.auth.uid)) && rdoMe().data.status == 'ativo'; }
+    function rdoAdmin() { return rdoAtivo() && rdoMe().data.role == 'admin'; }
+    function rdoSemAdmin() { return !exists(/databases/$(database)/documents/rdo_config/admin); }
+
+    match /rdo_users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || rdoAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['mat', 'nome', 'role', 'status', 'criado', 'reset', 'conta'])
+        && matOk(request.resource.data.mat)
+        && (!('conta' in request.resource.data) || request.resource.data.conta == request.auth.token.email)
+        && (!('reset' in request.resource.data) || (request.resource.data.reset == true && request.resource.data.role == 'user'))
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 80
+        && ((request.resource.data.role == 'user' && request.resource.data.status == 'pendente')
+            || (request.resource.data.role == 'admin' && request.resource.data.status == 'ativo' && rdoSemAdmin()
+                && getAfter(/databases/$(database)/documents/rdo_config/admin).data.uid == request.auth.uid));
+      allow update: if rdoAdmin() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'role', 'nome'])
+        && request.resource.data.status in ['pendente', 'ativo', 'inativo']
+        && request.resource.data.role in ['user', 'admin'];
+      allow delete: if rdoAdmin() && request.auth.uid != uid;
+    }
+
+    match /rdo_contas/{m} {
+      allow read: if true;
+      allow write: if rdoAdmin();
+    }
+
+    match /rdo_config/{k} {
+      allow read: if (k == 'admin' && signedIn()) || rdoAtivo();
+      allow create: if k == 'admin' && signedIn() && rdoSemAdmin()
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(rdoUserPath(request.auth.uid)).data.role == 'admin';
+      allow write: if rdoAdmin() && k in ['modelo', 'modeloInfo'];
+    }
+
+    match /rdo_docs/{id} {
+      allow read: if rdoAtivo();
+      allow create, update: if rdoAtivo()
+        && request.resource.data.keys().hasOnly(['kind', 'j', 'updated', 'del', 'by', 'byNome', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.ts == request.time
+        && request.resource.data.j is string;
+      allow delete: if rdoAdmin();
+    }
+
+    match /rdo_fotos/{id} {
+      allow read: if rdoAtivo();
+      allow create, update: if rdoAtivo()
+        && request.resource.data.keys().hasOnly(['data', 'w', 'h', 'by', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.data is string;
+      allow delete: if rdoAtivo();
+    }
+  }
+}
