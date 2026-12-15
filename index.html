@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RDO Contratadas</title>
+<title>IEM - Integridade Estrutural</title>
 <meta name="theme-color" content="#153293">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="RDO">
+<meta name="apple-mobile-web-app-title" content="IEM">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style id="css">
@@ -266,7 +266,7 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 </style>
 </head>
 <body>
-<header><button class="ib" id="back" aria-label="Voltar" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><div class="ht"><h1 id="ttl">RDO Contratadas</h1><span class="st" id="st" role="status">Carregando…</span></div><nav class="dnav" id="dnav" aria-label="Seções"></nav><button class="ib" id="menu" data-a="menu" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg></button></header>
+<header><button class="ib" id="back" aria-label="Voltar" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><div class="ht"><h1 id="ttl">IEM - Integridade Estrutural</h1><span class="st" id="st" role="status">Carregando…</span></div><nav class="dnav" id="dnav" aria-label="Seções"></nav><button class="ib" id="menu" data-a="menu" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg></button></header>
 <div class="mnu" id="mnu" hidden></div>
 <main class="wrap" id="main"></main>
 <footer class="dfoot" id="dfoot" hidden></footer>
@@ -277,7 +277,7 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 <script src="config.js"></script>
 <script>
 {
-/* RDO Contratadas — relatório diário de obra das contratadas, com aprovação pela empresa principal.
+/* IEM - Integridade Estrutural (RDO das contratadas) — relatório diário de obra das contratadas, com aprovação pela empresa principal.
    Base: o app de inspeção (login, sincronização, fotos e câmera). Dados no Firebase (coleções rdo_), banco local no aparelho. */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -296,7 +296,7 @@ const num=v=>{const n=Math.round(+v);return n>0&&n<100000?n:0};
 const str=(v,n)=>typeof v==='string'?v.slice(0,n||4000):'';
 const fhora=ts=>ts?new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(', ',' - '):'';
 const okMail=m=>/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(m)&&m.length<=120;
-const MAXEV=10,LSK='rdoContratadas.v1';
+const MAXEV=10,LSK='rdoContratadas.v1',APPN='IEM - Integridade Estrutural';
 const RODAPE0='* Serviços fora de escopo somente poderão ser executados com aprovação da área de Suprimentos.';
 const CAM={on:false,t:'',s:null,denied:false,torch:false,q:0,tc:false,z:1,zh:false,zc:null,zk:1,zmin:1,zmax:1,zst:.01,zp:[],zbusy:false};
 const canCam=()=>SA&&!CAM.denied&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;
@@ -583,11 +583,11 @@ addEventListener('appinstalled',()=>{BIP=null;if(S.view==='list')vList()});
 const isInst=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function instHTML(){if(!SA||instNo||isInst()||DESK()||!document.querySelector('link[rel=manifest]'))return'';
-  const t=isIOS()?'No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Use sempre o ícone “RDO”: no iPhone ele guarda os dados separado do Safari, então entre já pelo ícone.'
+  const t=isIOS()?'No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Use sempre o ícone “IEM”: no iPhone ele guarda os dados separado do Safari, então entre já pelo ícone.'
     :BIP?'Fica um ícone na tela inicial, abre em tela cheia e funciona sem internet.':'No menu do navegador (⋮), toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Fica um ícone, abre em tela cheia e funciona sem internet.';
   return `<div class="inst"><b>Instale o app neste celular</b><p>${t}</p><div class="row">${BIP?'<button class="btn pri sm" data-a="inst">Instalar app</button>':''}<button class="btn sm" data-a="instno">Agora não</button></div></div>`}
 const HERO=`<svg viewBox="0 0 400 120" aria-hidden="true"><g fill="none" stroke="var(--mut)" stroke-width="1.4"><rect x="120" y="8" width="160" height="104" rx="6" fill="var(--pan)"/><path d="M140 32h120M140 48h120M140 64h80M140 80h100"/><path d="M226 92l12 12 26-28" stroke="#1e7b34" stroke-width="5" stroke-linecap="round"/></g><circle cx="88" cy="70" r="10" fill="var(--acc2)" stroke="var(--mut)"/><circle cx="312" cy="44" r="7" fill="var(--acc)"/></svg>`;
-function vLogin(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;st('');const t=AU.tab,c=AU.tipo==='c',f=AU.f,up=t==='up',pw=t==='pw';
+function vLogin(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');const t=AU.tab,c=AU.tipo==='c',f=AU.f,up=t==='up',pw=t==='pw';
   const tipo=(up||pw)?`<div class="seg2 tipo" role="group" aria-label="Quem é você"><button type="button" data-atipo="p" aria-pressed="${!c}">${esc(EMP.nome)}</button><button type="button" data-atipo="c" aria-pressed="${c}">Contratada</button></div>`:'';
   const idf=t==='in'?`<label class="f w"><span>Matrícula ou e-mail</span><input name="lg" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(f.id)}" required></label>`
     :c?`<label class="f w"><span>E-mail</span><input name="lg" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(f.id)}" required></label>`
@@ -604,12 +604,12 @@ function vLogin(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true
    <button class="btn pri" type="submit" ${AU.busy||!B?'disabled':''}>${lbl}</button>
    ${AU.err?`<p class="aerr" role="alert">${esc(AU.err)}</p>`:''}${AU.msg?`<p class="aok" role="status">${esc(AU.msg)}</p>`:''}</form>
   <p class="note">${nota}</p>${t==='in'?'<button class="btn sm lnk" data-atab="pw">Esqueci a senha</button>':''}</div>`}
-function vPend(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;st('');const ina=ME&&ME.status==='inativo',semCt=ME&&ME.status==='ativo'&&ME.tipo==='contratada'&&!ME.ct;
+function vPend(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');const ina=ME&&ME.status==='inativo',semCt=ME&&ME.status==='ativo'&&ME.tipo==='contratada'&&!ME.ct;
   $('#main').innerHTML=`<div class="auth"><div class="empty"><p><b>${ina?'Acesso desativado':semCt?'Aguardando a ligação com a sua empresa':'Cadastro aguardando liberação'}</b></p>${ME?`<p class="mut">${esc(ME.nome)} · ${esc(ME.tipo==='contratada'?ME.email:'matrícula '+ME.mat)}</p>`:''}
   <p>${ina?`Seu acesso a este app está desativado. Fale com a ${esc(EMP.nome)}.`:`Seu cadastro foi enviado. Assim que a ${esc(EMP.nome)} liberar, o app abre sozinho.`}</p>
   <div class="row" style="justify-content:center"><button class="btn pri" data-a="recheck">Verificar de novo</button><button class="btn" data-a="sair">Sair</button></div></div></div>`;
   clearTimeout(pendT);pendT=setTimeout(()=>{if(AU.st==='pend'&&!document.hidden)recheck()},20000)}
-function vBoot(){$('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;st('');$('#main').innerHTML='<div class="empty"><p><b>Abrindo…</b></p></div>'}
+function vBoot(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');$('#main').innerHTML='<div class="empty"><p><b>Abrindo…</b></p></div>'}
 const meLine=()=>ME?ME.tipo==='contratada'?`${esc(ME.email)} · ${esc(ctdaNome(ME.ct))}`:`Matrícula ${esc(ME.mat)}${isAdm()?' · administrador':''}`:'';
 const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Contratadas e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
 function drawMenu(){const m=$('#mnu'),b=$('#menu');if(!m||!b)return;const on=!!S.menu&&!b.hidden;b.setAttribute('aria-expanded',String(on));if(!on){m.hidden=true;m.innerHTML='';return}m.innerHTML=menuHTML();m.hidden=false}
@@ -628,7 +628,7 @@ function listCards(A){const q=nrm(S.q||''),F=q?A.filter(o=>nrm(rdoTxt(o)).includ
   return F.map(o=>kcard('data-open',o.id,`RDO nº ${o.num||'—'} · ${fdate(o.data)||'sem data'}`,esc(isPrin()?ctdaNome(o.ct):cabOf(o).servico||'—'),o.fotos[0],rdoRows(o))).join('')}
 const novoOk=()=>isCtd()&&ctrsOf(ME.ct).some(c=>!c.encerrado);
 function vList(){if(DESK())return vListD();
-  $('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;$('#menu').hidden=false;
+  $('#ttl').textContent=APPN;$('#back').hidden=true;$('#menu').hidden=false;
   const A=visRdos(),fs=fsList().some(x=>x[0]===S.fs)?S.fs:'all',F=filtRdos(A,fs),n=k=>k==='all'?A.length:A.filter(o=>o.st===k).length;
   const vazio=isCtd()?(ctrsOf(ME.ct).length?'<p><b>Nenhum RDO ainda.</b></p><p class="mut">Toque no + amarelo para começar o RDO de hoje.</p>':'<p><b>Nenhum contrato liberado para a sua empresa.</b></p><p class="mut">Fale com o fiscal da '+esc(EMP.nome)+' para cadastrar o contrato no app.</p>')
     :ctdas().length?'<p><b>Nenhum RDO recebido ainda.</b></p><p class="mut">Os RDOs aparecem aqui quando as contratadas enviam para aprovação.</p>':'<p><b>Comece pelos cadastros.</b></p><p class="mut">Cadastre as contratadas e os contratos; depois, libere o acesso do pessoal delas.</p><button class="btn pri" data-a="cad">Contratadas e contratos</button>';
@@ -645,14 +645,14 @@ function dRows(cols,rows,F){const fs=cols.filter(c=>c.f&&F[c.k]),R=rows.filter(r
 function dTable(id,cols,rows,F){const op=c=>[...new Set(rows.map(c.v).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));DT[id]={cols,rows};
   return `<div class="dwrap"><table class="dtab"><thead><tr>${cols.map(c=>`<th scope="col">${c.l}</th>`).join('')}</tr><tr class="dfil">${cols.map(c=>`<th>${c.f==='t'?`<input data-df="${id}:${c.k}" value="${esc(F[c.k]||'')}" aria-label="Filtrar ${c.l}">`:c.f==='s'?`<select data-df="${id}:${c.k}" aria-label="Filtrar ${c.l}"><option value="">Todos</option>${op(c).map(o=>`<option${F[c.k]===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}</th>`).join('')}</tr></thead><tbody id="${id}b">${dRows(cols,rows,F)}</tbody></table></div>`}
 function vListD(){
-  $('#ttl').textContent='RDO Contratadas';$('#back').hidden=true;$('#menu').hidden=false;S.df=S.df||{};
+  $('#ttl').textContent=APPN;$('#back').hidden=true;$('#menu').hidden=false;S.df=S.df||{};
   const A=visRdos(),fs=fsList().some(x=>x[0]===S.fs)?S.fs:'all',n=k=>k==='all'?A.length:A.filter(o=>o.st===k).length;
   const rows=filtRdos(A,fs).map(o=>({o,c:cabOf(o),e:efet(o),at:`data-open="${esc(o.id)}"`}));
   const cols=[{k:'a',l:'Ação',v:()=>'',h:()=>'<button class="dact">Abrir</button>'},{k:'num',l:'RDO nº',f:'t',v:r=>String(r.o.num||'')},{k:'data',l:'Data',f:'t',v:r=>fdate(r.o.data)},
     ...(isPrin()?[{k:'ctda',l:'Contratada',f:'s',v:r=>ctdaNome(r.o.ct)}]:[]),{k:'ctr',l:'Contrato',f:'s',v:r=>r.c.num||''},{k:'area',l:'Área',f:'s',v:r=>r.c.area||''},
     {k:'st',l:'Situação',f:'s',v:r=>ST[r.o.st],h:r=>stBadge(r.o)},{k:'efe',l:'Efetivo',v:r=>String(r.e.dir+r.e.ind)},{k:'fot',l:'Fotos',v:r=>String(r.o.fotos.length)},
     {k:'env',l:'Enviado em',f:'t',v:r=>r.o.assC?fhora(r.o.assC.em):''},{k:'apr',l:'Aprovado por',f:'s',v:r=>r.o.assP?r.o.assP.nome:''},{k:'upd',l:'Atualizado em',f:'t',v:r=>fhora(r.o.updated)}];
-  $('#main').innerHTML=`<div class="dhead"><span class="logo"><img src="icon-192.png" alt="" width="36" height="36">RDO Contratadas</span><span class="mut">${ME?`Usuário: <b>${esc(ME.nome)}</b> · ${meLine()}`:''}</span></div>
+  $('#main').innerHTML=`<div class="dhead"><span class="logo"><img src="icon-192.png" alt="" width="36" height="36">${APPN}</span><span class="mut">${ME?`Usuário: <b>${esc(ME.nome)}</b> · ${meLine()}`:''}</span></div>
   ${isAdm()&&pendN()?`<button class="inst ilink" data-a="users" style="margin-top:12px"><b>${pl(pendN(),'cadastro aguardando','cadastros aguardando')} liberação</b><span>Clique para ver.</span></button>`:''}
   <div class="dtool">${novoOk()?'<button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}${isPrin()?'<button class="dbtn" data-a="cad">Contratadas e contratos</button>':''}${isAdm()?'<button class="dbtn" data-a="users">Usuários e acessos</button>':''}</div>
   <div class="dseg" role="group" aria-label="Situação dos RDOs">${fsList().map(([k,l])=>`<button data-a="fs" data-k="${k}" aria-pressed="${fs===k}">${l} (${n(k)})</button>`).join('')}</div>
@@ -1055,7 +1055,7 @@ function rdoAct(a,t,o){const now=Date.now(),arm=()=>{if(S.arm===a){S.arm='';retu
   if(a==='reabrir'){if(!isAdm()||o.st!=='aprovado'||!arm())return;o.st='devolvido';o.assP=null;o.hist.push({t:'reaberto',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO reaberto');return}
   if(a==='delrdo'){if(!podeExcluir(o)||!arm())return;if(isCtd())o.st='rascunho';o.fotos.forEach(f=>rmPhoto(f.id,o.ct));rmDoc(o);S.view='list';render();st(`RDO nº ${o.num||''} excluído`)}}
 async function backup(btn){await busy(btn,'Preparando backup…',async()=>{const fotos={};for(const o of docs.values())for(const f of fotosOf(o)){const r=await getPhoto(f.id);if(r)fotos[f.id]={data:r.data,w:r.w,h:r.h}}
-  try{await dl.save({filename:`Backup RDO - ${today()}.json`,data:new Blob([JSON.stringify({app:'RDO Contratadas',em:new Date().toISOString(),docs:[...docs.values()],fotos})],{type:'application/json'})});st('Backup salvo')}catch(e){st(dlErr(e))}})}
+  try{await dl.save({filename:`Backup IEM - ${today()}.json`,data:new Blob([JSON.stringify({app:APPN,em:new Date().toISOString(),docs:[...docs.values()],fotos})],{type:'application/json'})});st('Backup salvo')}catch(e){st(dlErr(e))}})}
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!isAdm())return;
   try{const j=JSON.parse(await f.text()),a=j&&Array.isArray(j.docs)?j.docs:null;if(!a)throw 0;let n=0,nf=0;const own=new Map();
     a.forEach(o=>{const x=norm(o);if(x){fotosOf(x).forEach(p=>own.set(p.id,x.ct));persist(x);n++}});

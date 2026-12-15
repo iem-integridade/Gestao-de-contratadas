@@ -1,4 +1,7 @@
-# RDO Contratadas
+# IEM - Integridade Estrutural
+
+App de RDO das contratadas (repositório RDO-Contratadas).
+
 
 Relatório diário de obra (RDO) das contratadas, com aprovação pela empresa principal. Funciona no celular e no computador, também sem internet.
 
