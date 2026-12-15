@@ -12,6 +12,7 @@
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -378,6 +379,14 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .anxv{margin:2px 0 4px;font-size:14px}.ok1{color:#1e7b34;font-weight:700}
 @media(min-width:761px){.otab.otc th:nth-child(7){width:190px}.otab.otc th:nth-child(8){width:130px}}
 
+/* assinatura por foto */
+.sigbox{display:grid;place-items:center;min-height:110px;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.sigbox img{max-width:100%;max-height:150px;display:block}.sigbox .mut{margin:0}
+.sigme h4,.xl h4{margin:14px 0 4px}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 4px}
+.sigc{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sigc small{color:var(--mut);font-size:12px}
+.sigim{height:90px;background:#fff center/contain no-repeat;border-radius:6px}.sigim.sem{display:grid;place-items:center;color:#8a929c;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -535,7 +544,7 @@ function later(ms){clearTimeout(ft);ft=setTimeout(flush,ms);if(!flushing)updSt()
 const tags=o=>({kind:o.kind,ct:o.ct||'',st:o.kind==='rdo'?o.st:''});
 function persist(o){o.updated=Date.now();if(ME){const w={uid:ME.uid,nome:ME.nome};if(!o.cri)o.cri=w;o.alt=w}docs.set(o.id,o);IDB.put('docs',o.id,o);if(!idbOK)saveLS();mark(o.id,'d');later(800)}
 function rmDoc(o){docs.delete(o.id);IDB.del('docs',o.id);if(!idbOK)saveLS();mark(o.id,'x',tags(o));later(500)}
-const fotosOf=o=>o?o.kind==='rdo'?o.fotos:o.kind==='ctda'&&o.logo?[o.logo]:o.kind==='anx'?[...Array(o.n||1)].map((_,k)=>({id:o.id+'-'+k})):[]:[];
+const fotosOf=o=>o?o.kind==='rdo'?[...o.fotos,...[o.assC,o.assP].filter(a=>a&&a.sig).map(a=>({id:a.sig}))]:o.kind==='ctda'&&o.logo?[o.logo]:o.kind==='anx'?[...Array(o.n||1)].map((_,k)=>({id:o.id+'-'+k})):[]:[];
 /* o banco recusou a gravação de um registro (por exemplo: o RDO já tinha sido aprovado em outro aparelho): volta para a versão do banco */
 async function rejected(id){dirty.delete(id);saveMeta();let r=null;try{r=await B.getOne(id)}catch(e){}
   if(r&&!r.del){let o=null;try{o=norm(Object.assign(JSON.parse(r.j),{id}))}catch(e){}if(o){docs.set(id,o);IDB.put('docs',id,o)}}
@@ -658,7 +667,7 @@ const HT={criado:'Criado',enviado:'Enviado para aprovação',reenviado:'Reenviad
 const LISTAS=[['moi','Mão de obra indireta (MOI)','Indireto'],['mod','Mão de obra direta (MOD)','Direto'],['eq','Equipamentos','Equipamento']];
 function normF(f){if(!f||typeof f!=='object'||!okId(f.id))return null;return{id:f.id,w:+f.w||0,h:+f.h||0,t:okImg(f.t)?f.t:'',leg:str(f.leg,300),ts:+f.ts||0}}
 const lst=(a,r)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object'&&String(x.f??'').trim()).slice(0,200).map(x=>r?Object.assign({f:str(x.f,120).trim(),p:num(x.p),r:num(x.r)},x.m!==undefined&&x.m!==null?{m:num(x.m)}:{}):{f:str(x.f,120).trim(),p:num(x.p)});
-const ass=a=>a&&typeof a==='object'&&a.nome?{nome:str(a.nome,80),mat:str(a.mat,120),em:+a.em||0}:null;
+const ass=a=>a&&typeof a==='object'&&a.nome?{nome:str(a.nome,80),mat:str(a.mat,120),em:+a.em||0,sig:okId(a.sig)?a.sig:''}:null;
 const dt=v=>isDate(v)?v:'',hr=v=>isHora(v)?v:'';
 const jt=(s,i)=>{const m=String(s||'').match(/(\d{1,2})[:h](\d{2})\D+?(\d{1,2})[:h](\d{2})/);return m?hr(m[i?3:1].padStart(2,'0')+':'+m[i?4:2]):''};
 const jorn=o=>o.jIni&&o.jFim?`${o.jIni} às ${o.jFim}`:o.turno||'';
@@ -745,7 +754,7 @@ function vPend(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');const 
   clearTimeout(pendT);pendT=setTimeout(()=>{if(AU.st==='pend'&&!document.hidden)recheck()},20000)}
 function vBoot(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');$('#main').innerHTML='<div class="empty"><p><b>Abrindo…</b></p></div>'}
 const meLine=()=>ME?ME.tipo==='contratada'?`${esc(ME.email)} · ${esc(ctdaNome(ME.ct))}`:`Matrícula ${esc(ME.mat)}${isAdm()?' · administrador':''}`:'';
-const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isPrin()?'<button data-a="plan">Planejamento</button>':''}${isCtd()?'<button data-a="plordp">Ordens</button>':''}${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Parceiras e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${temaHTML()}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
+const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isPrin()?'<button data-a="plan">Planejamento</button>':''}${isCtd()?'<button data-a="plordp">Ordens</button>':''}${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Parceiras e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${ME?'<button data-a="plsig">Minha assinatura</button>':''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${temaHTML()}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
 function drawMenu(){const m=$('#mnu'),b=$('#menu');if(!m||!b)return;const on=!!S.menu&&!b.hidden;b.setAttribute('aria-expanded',String(on));if(!on){m.hidden=true;m.innerHTML='';return}m.innerHTML=menuHTML();m.hidden=false}
 const bg=f=>!f?'':f.t?`style="background-image:url('${f.t}')"`:`data-fid="${esc(f.id)}"`;
 const kcard=(at,id,t,sub,f,R)=>`<button class="kc" ${at}="${esc(id)}"><span class="kh"><span class="kt"><b>${t}</b><small>${sub}</small></span><span class="kth" ${bg(f)}>${f?'':'sem foto'}</span></span><span class="kr">${R.map(([k,v])=>`<span>${k}:</span><span>${v}</span>`).join('')}</span></button>`;
@@ -816,7 +825,7 @@ const TABS=o=>[['dia','Dia'],['efe','Efetivo'],['ati','Atividades'],['fot',`Foto
 function vEdit(){const o=docs.get(S.cur);if(!o||o.kind!=='rdo'||!(isPrin()||o.ct===ME.ct)){S.view='list';return vList()}if(NFC.on&&(S.tab!=='efe'||!canEdit(o)))nfcStop(true);
   $('#ttl').textContent=osT(o);$('#back').hidden=false;$('#menu').hidden=false;if(!TABS(o).some(x=>x[0]===S.tab))S.tab='dia';
   $('#main').innerHTML=`<div class="tabs t5" role="tablist">${TABS(o).map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join('')}</div><div id="tb"></div>`;
-  ({dia:tDia,efe:tEfe,ati:tAti,fot:tFot,apr:tApr})[S.tab](o);drawMenu()}
+  ({dia:tDia,efe:tEfe,ati:tAti,fot:tFot,apr:tApr})[S.tab](o);drawMenu();dChrome()}
 const dis=o=>canEdit(o)?'':' disabled';
 function tDia(o){const c=cabOf(o),p=prazo(o),d=dis(o),w=semana(o.data);
   const cv=(l,v)=>v?`<span>${l}:</span><span>${esc(v)}</span>`:'';
@@ -855,15 +864,16 @@ function tFot(o){const ed=canEdit(o),n=o.fotos.length,left=MAXEV-n;
   <p class="note">No PDF, cada foto ocupa uma página de “Evidências”, com a legenda embaixo.</p>`;S.fora='';hydrate($('#tb'))}
 function tApr(o){const ed=canEdit(o),rv=canReview(o),H=[...o.hist].reverse();
   $('#tb').innerHTML=`${stBan(o)}<div class="dcols dc2"><div>
-  ${ed?`<div class="xl"><h3>Enviar para aprovação</h3><p class="mut">Ao enviar, o RDO fica travado e vai para a ${esc(EMP.nome)} aprovar. Seu nome e a data entram na assinatura da parceira.</p>
+  ${ed?`<div class="xl"><h3>Enviar para aprovação</h3><p class="mut">Ao enviar, o RDO fica travado e vai para a ${esc(EMP.nome)} aprovar. Seu nome, a data e a foto da sua assinatura entram na assinatura da parceira.</p><div class="sigme" id="sigme">${sigMeHTML()}</div>
     ${!o.ativ.trim()?'<p class="note">A descrição das atividades (01) está vazia.</p>':''}<button class="btn pri" data-a="enviar">${S.arm==='enviar'?'Toque de novo para enviar':o.st==='devolvido'?'Reenviar para aprovação':'Enviar para aprovação'}</button></div>`:''}
   ${rv?`<div class="xl"><h3>Aprovação</h3><label class="f w"><span class="lg">02 - ${esc(EMP.nome)}: comentários</span><textarea data-k="coment" rows="6" placeholder="Comentários da fiscalização. Para devolver, escreva aqui o que precisa ser corrigido.">${esc(o.coment)}</textarea></label>
     <div class="row"><button class="btn pri" data-a="aprovar">${S.arm==='aprovar'?'Toque de novo para aprovar':'Aprovar RDO'}</button><button class="btn del" data-a="devolver">${S.arm==='devolver'?'Toque de novo para devolver':'Devolver para correção'}</button></div>
-    ${S.msg?`<p class="aerr" role="alert">${esc(S.msg)}</p>`:''}<p class="note">Ao aprovar, seu nome, sua matrícula e a data entram na assinatura da ${esc(EMP.nome)}, e o RDO fica travado.</p></div>`:''}
+    ${S.msg?`<p class="aerr" role="alert">${esc(S.msg)}</p>`:''}<p class="note">Ao aprovar, seu nome, sua matrícula, a data e a foto da sua assinatura entram na assinatura da ${esc(EMP.nome)}, e o RDO fica travado.</p><h4>Sua assinatura</h4><div class="sigme" id="sigme">${sigMeHTML()}</div></div>`:''}
   ${isAdm()&&o.st==='aprovado'?`<div class="row"><button class="btn" data-a="reabrir">${S.arm==='reabrir'?'Toque de novo para reabrir':'Reabrir RDO'}</button></div><p class="note">Reabrir devolve o RDO para a parceira e apaga a assinatura da aprovação.</p>`:''}
+  ${o.assC||o.assP?`<h3>Assinaturas</h3><div class="sigs">${sigView(['enviado','aprovado'].includes(o.st)?o.assC:null,'Parceira')}${sigView(o.st==='aprovado'?o.assP:null,esc(EMP.nome))}</div>`:''}
   <h3>PDF</h3><div class="row"><button class="btn${o.st==='aprovado'?' pri':''}" data-a="pdf">${IC.pdf} Baixar PDF do RDO</button></div>${o.st!=='aprovado'?`<p class="note">Enquanto o RDO não é aprovado, o PDF sai sem a assinatura da ${esc(EMP.nome)}.</p>`:''}
   </div><div><h3>Histórico</h3><ol class="hl">${H.map(h=>`<li><span class="hd">${fhora(h.em)}</span><span class="ht">${HT[h.t]}${h.por?`<small>${esc(h.por)}</small>`:''}${h.txt?`<small>“${esc(h.txt)}”</small>`:''}</span></li>`).join('')}</ol>
-  ${podeExcluir(o)?`<h3>Excluir</h3><p class="note">${isAdm()&&!(isCtd())?'Excluir apaga o RDO e as fotos dele de vez, para todos, mesmo se já foi enviado ou aprovado.':'Excluir apaga este RDO e as fotos dele de vez.'}</p><div class="row"><button class="btn del" data-a="delrdo">${S.arm==='delrdo'?'Toque de novo para excluir de vez':'Excluir este RDO'}</button></div>`:''}</div></div>`;S.msg=''}
+  ${podeExcluir(o)?`<h3>Excluir</h3><p class="note">${isAdm()&&!(isCtd())?'Excluir apaga o RDO e as fotos dele de vez, para todos, mesmo se já foi enviado ou aprovado.':'Excluir apaga este RDO e as fotos dele de vez.'}</p><div class="row"><button class="btn del" data-a="delrdo">${S.arm==='delrdo'?'Toque de novo para excluir de vez':'Excluir este RDO'}</button></div>`:''}</div></div>`;S.msg='';hydrate($('#tb'));if($('#sigme'))sigLoad()}
 const podeExcluir=o=>!!o&&o.kind==='rdo'&&(isAdm()||(isCtd()&&o.ct===ME.ct&&(o.st==='rascunho'||o.st==='devolvido')));
 
 /* cadastros (empresa principal) */
@@ -933,7 +943,7 @@ const matTxt=p=>p.mat?`Matrícula ${esc(p.mat)}`:'<span class="semmat">sem matr�
 function render(){render0();dChrome()}
 function render0(){const keep=S.menu&&S.outArm;$('#menu').hidden=true;S.menu=keep;drawMenu();if(AU.st!=='in'){AU.st==='out'?vLogin():AU.st==='pend'?vPend():vBoot();return}
   if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr','plan','osab'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='ordp'&&!isCtd())S.view='list';if(S.view==='osab'&&!DESK())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
-  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad,plan:vPlan,ord:vOrd,osab:vOsab,ordp:vOrdP}[S.view]||vList)();drawMenu();saveNav()}
+  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad,plan:vPlan,ord:vOrd,osab:vOsab,ordp:vOrdP,assin:vAssin}[S.view]||vList)();drawMenu();saveNav()}
 function onRemote(){if(AU.st!=='in'||CAM.on)return;const ae=document.activeElement;
   if(ae&&ae.matches&&ae.matches('#main input:not([type=file]),#main textarea')&&S.view!=='list'){clearTimeout(S.remT);S.remT=setTimeout(onRemote,1500);return}
   if(S.view==='edit'&&!docs.has(S.cur))S.view='list';render()}
@@ -993,6 +1003,8 @@ async function rdoPdf(o){const c=cabOf(o),pz=prazo(o),ef=efet(o),PW=595.28,PH=84
   const fotos=[];for(const f of o.fotos){const r=await getPhoto(f.id);fotos.push({f,u:r?b64u8(r.data):null})}
   const sit=o.st==='aprovado'&&o.assP?`Aprovado por ${o.assP.nome} em ${fhora(o.assP.em)}`:o.st==='enviado'?'Aguardando aprovação':o.st==='devolvido'?'Devolvido para correção':'Rascunho (não enviado)';
   const dia=ts=>ts?new Date(ts).toLocaleDateString('pt-BR'):'';
+  const sgI=async a=>{if(!a||!a.sig)return null;const r=await getPhoto(a.sig);if(!r||!okImg(r.data))return null;const u=b64u8(r.data),i=PDF.jpg(u);return i?{u,i}:null};
+  const aC=['enviado','aprovado'].includes(o.st)?o.assC:null,aP=o.st==='aprovado'?o.assP:null,sC=await sgI(aC),sP=await sgI(aP);
   function header(){const y0=20,x1=M+150,x3=PW-M-150,x4=PW-M;
     R(M,y0,CW,36);L(x1,y0,x1,y0+36);L(x3,y0,x3,y0+36);
     if(lgI){const s=Math.min(140/lgI.w,30/lgI.h),w=lgI.w*s,h=lgI.h*s;D.img(lgU,M+75-w/2,y0+18-h/2,w,h)}else T(M+75,y0+21,fitT(c.ctda,1,9,140),{b:1,sz:9,al:'c'});
@@ -1018,10 +1030,11 @@ async function rdoPdf(o){const c=cabOf(o),pz=prazo(o),ef=efet(o),PW=595.28,PH=84
     [['DIRETO:',ef.pdir],['INDIRETO:',ef.pind],['TOTAL:',ef.pdir+ef.pind]].forEach(([l,v],k)=>{R(M,y0+55+hp*k,lw,hp);lv(M+3,y0+55+hp*k+hp/2+2,l,String(v))});
     R(x1,y0,x4-x1,10,{f:PEACH});T((x1+x4)/2,y0+7,'ASSINATURAS',{b:1,sz:6,al:'c'});
     R(x1,y0+10,xm-x1,9,{f:PEACH});R(xm,y0+10,x4-xm,9,{f:PEACH});T((x1+xm)/2,y0+16.6,'PARCEIRA',{b:1,sz:6,al:'c'});T((xm+x4)/2,y0+16.6,fitT(EMP.nome.toUpperCase(),1,6,x4-xm-8),{b:1,sz:6,al:'c'});
-    const half=(xa,xb,a)=>{const w=xb-xa,mm=xa+w*.5;R(xa,y0+19,w,9);L(mm,y0+19,mm,y0+28);lv(xa+3,y0+25.6,'Nome:',fitT(a?a.nome:'',0,6,w*.5-30));lv(mm+3,y0+25.6,'Matrícula:',fitT(a?a.mat:'',0,6,w*.5-36));
-      R(xa,y0+28,w,9);lv(xa+3,y0+34.6,'Data:',a?dia(a.em):'');R(xa,y0+37,w,103);
-      if(a){T(xa+w/2,y0+84,a.nome,{b:1,sz:8,al:'c'});T(xa+w/2,y0+95,`Assinado eletronicamente no app em ${fhora(a.em)}`,{sz:6,al:'c',c:'#444444'})}};
-    half(x1,xm,['enviado','aprovado'].includes(o.st)?o.assC:null);half(xm,x4,o.st==='aprovado'?o.assP:null);
+    const half=(xa,xb,a,sg)=>{const w=xb-xa,mm=xa+w*.5;R(xa,y0+19,w,9);L(mm,y0+19,mm,y0+28);lv(xa+3,y0+25.6,'Nome:',fitT(a?a.nome:'',0,6,w*.5-30));lv(mm+3,y0+25.6,'Matrícula:',fitT(a?a.mat:'',0,6,w*.5-36));
+      R(xa,y0+28,w,9);lv(xa+3,y0+34.6,'Data:',a?fhora(a.em):'');R(xa,y0+37,w,103);
+      if(a&&sg){const s=Math.min((w-30)/sg.i.w,80/sg.i.h),iw=sg.i.w*s,ih=sg.i.h*s;D.img(sg.u,xa+(w-iw)/2,y0+41+(80-ih)/2,iw,ih);T(xa+w/2,y0+133,`Assinado no app em ${fhora(a.em)}`,{sz:5.5,al:'c',c:'#666666'})}
+      else if(a){T(xa+w/2,y0+84,a.nome,{b:1,sz:8,al:'c'});T(xa+w/2,y0+95,`Assinado eletronicamente no app em ${fhora(a.em)}`,{sz:6,al:'c',c:'#444444'})}};
+    half(x1,xm,aC,sC);half(xm,x4,aP,sP);
     R(M,y0+140,CW,10,{f:YEL});T(M+3,y0+147,fitT(EMP.rodape,0,6,CW-6),{sz:6})}
   let y=BT;const np=()=>{D.page();header();footer();y=BT};
   const bar=(t,f,al)=>{R(M,y,CW,10,{f:f||PEACH});if(al==='c')T(PW/2,y+7,t,{b:1,sz:6.3,al:'c'});else T(M+4,y+7,t,{b:1,sz:6.3});y+=10};
@@ -1162,6 +1175,7 @@ function realHTML(o,R){if(!o.os)return '<p class="mut">Preencha o Nº da OS para
 
 /* ações, digitação e escolhas do planejamento */
 function planAct(a,t){const o=docs.get(S.cur);
+  if(a==='plsig'){if(ME){S.view='assin';render();scrollTo(0,0)}return true}
   if(a==='plordp'){if(isCtd()){S.view='ordp';render();scrollTo(0,0)}return true}
   if(a==='plord'&&isCtd()){if(podeVerOrd(docs.get(t.dataset.id))){S.ordBack='ordp';S.cur=t.dataset.id;S.view='ord';render();scrollTo(0,0)}return true}
   if(a==='plrdo'&&isCtd()){const r=docs.get(t.dataset.id);if(r&&r.ct===ME.ct){S.ret={view:'ord',cur:S.cur};S.cur=r.id;S.view='edit';S.tab='dia';render();scrollTo(0,0)}return true}
@@ -1269,6 +1283,49 @@ let recT=0;async function ordReconcile(){if(!isCtd()||!B||!B.ordsCt||Date.now()-
   try{const ids=new Set(await B.ordsCt());let ch=false;for(const o of [...docs.values()])if(o.kind==='ord'&&!ids.has(o.id)&&!dirty.has(o.id)){docs.delete(o.id);IDB.del('docs',o.id);ch=true}
     if(ch&&AU.st==='in'&&['ordp','ord'].includes(S.view))render()}catch(e){}}
 
+/* ---------- assinatura por foto ----------
+   Cada pessoa guarda a foto da própria assinatura em rdo_fotos/sig-<uid> (ct da parceira, ou vazio na empresa principal).
+   Ao enviar (parceira) ou aprovar (empresa principal), uma cópia vai para o RDO (<rdo>-sc / <rdo>-sp, com o ct do RDO),
+   e é essa cópia que sai no PDF: trocar a assinatura depois não muda os RDOs já assinados. */
+async function sigFrom(file){const u=URL.createObjectURL(file);let im=null;try{im=await loadImg(u)}finally{URL.revokeObjectURL(u)}
+  const W0=im.naturalWidth||im.width,H0=im.naturalHeight||im.height,k=Math.min(1,1400/Math.max(W0,H0)),W=Math.max(1,Math.round(W0*k)),H=Math.max(1,Math.round(H0*k));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
+  /* fundo: o ponto mais claro de cada bloco é o papel; suavizado e interpolado, dá a iluminação da folha (tira sombras sem apagar traço grosso) */
+  const d=x.getImageData(0,0,W,H),p=d.data,n=W*H,L=new Float32Array(n),N=new Uint8Array(n),hist=new Uint32Array(256);
+  for(let i=0;i<n;i++){const j=i*4;L[i]=(p[j]*299+p[j+1]*587+p[j+2]*114)/1000}
+  const B=Math.max(24,Math.round(Math.max(W,H)/30)),gw=Math.ceil(W/B),gh=Math.ceil(H/B),G=new Float32Array(gw*gh),G2=new Float32Array(gw*gh);
+  for(let y=0;y<H;y++){const ro=((y/B)|0)*gw;for(let x2=0;x2<W;x2++){const v=L[y*W+x2],k=ro+((x2/B)|0);if(v>G[k])G[k]=v}}
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){let sm=0,ct=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=gy+dy,xx=gx+dx;if(yy<0||xx<0||yy>=gh||xx>=gw)continue;sm+=G[yy*gw+xx];ct++}G2[gy*gw+gx]=sm/ct}
+  for(let y=0;y<H;y++){let fy=(y+.5)/B-.5;fy=Math.max(0,Math.min(gh-1,fy));const y0g=Math.floor(fy),y1g=Math.min(gh-1,y0g+1),ty=fy-y0g;
+    for(let x2=0;x2<W;x2++){let fx=(x2+.5)/B-.5;fx=Math.max(0,Math.min(gw-1,fx));const x0g=Math.floor(fx),x1g=Math.min(gw-1,x0g+1),tx=fx-x0g;
+      const lb=Math.max(1,(G2[y0g*gw+x0g]*(1-tx)+G2[y0g*gw+x1g]*tx)*(1-ty)+(G2[y1g*gw+x0g]*(1-tx)+G2[y1g*gw+x1g]*tx)*ty),i=y*W+x2,v=Math.min(255,Math.round(L[i]/lb*255));N[i]=v;hist[v]++}}
+  let sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];let sB=0,wB=0,best=-1,T=180;
+  for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;T=t}}
+  T=Math.min(T,215);const rw=new Uint32Array(H),cl=new Uint32Array(W);let ink=0;
+  for(let i=0;i<n;i++){const j=i*4;if(N[i]>T){p[j]=p[j+1]=p[j+2]=255}else{ink++;rw[(i/W)|0]++;cl[i%W]++;const f=Math.max(.35,N[i]/255*.8);p[j]=Math.round(p[j]*f);p[j+1]=Math.round(p[j+1]*f);p[j+2]=Math.round(p[j+2]*f)}}
+  if(ink<W*H*.0004||ink>W*H*.35)return null;
+  const mr=Math.max(2,Math.round(W*.003)),mc=Math.max(2,Math.round(H*.003));let y0=0,y1=H-1,x0=0,x1=W-1;
+  while(y0<H&&rw[y0]<mr)y0++;while(y1>y0&&rw[y1]<mr)y1--;while(x0<W&&cl[x0]<mc)x0++;while(x1>x0&&cl[x1]<mc)x1--;if(x1-x0<20||y1-y0<8)return null;
+  x.putImageData(d,0,0);const pad=Math.round(Math.max(x1-x0,y1-y0)*.04);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
+  const cw=x1-x0+1,ch=y1-y0+1,s=Math.min(1,700/cw,260/ch),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));
+  const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);
+  const r={data:o.toDataURL('image/jpeg',.85),w:o.width,h:o.height};c.width=c.height=o.width=o.height=0;return okImg(r.data)?r:null}
+const sigMine=()=>ME&&S.sigK===ME.uid?S.sigR:null;
+function sigMeHTML(){const ok=ME&&S.sigK===ME.uid,r=ok&&S.sigR;
+  return `<div class="sigbox">${!ok?'<p class="mut">Carregando…</p>':r?`<img src="${r.data}" alt="Sua assinatura">`:'<p class="mut">Nenhuma assinatura cadastrada.</p>'}</div>
+  <div class="row"><label class="btn sm up${r||!ok?'':' pri'}">${IC.cam} ${r?'Fotografar de novo':'Fotografar a assinatura'}<input type="file" accept="image/*" capture="environment" data-up="sig"></label><label class="btn sm up">${IC.img} Escolher da galeria<input type="file" accept="image/*" data-up="sig"></label></div>`}
+async function sigLoad(force){if(!ME)return;const paint=()=>{const b=$('#sigme');if(b)b.innerHTML=sigMeHTML()};if(S.sigK===ME.uid&&!force){paint();return}
+  const uid=ME.uid,r=await getPhoto('sig-'+uid);if(!ME||ME.uid!==uid)return;S.sigK=uid;S.sigR=r&&okImg(r.data)?r:null;paint()}
+async function sigSave(f){if(!f||!ME)return;st('Preparando a assinatura…');let r=null;try{r=await sigFrom(f)}catch(e){}
+  if(!r){st('Não achei a assinatura na foto: use papel branco, caneta escura e boa luz');return}
+  putPhoto('sig-'+ME.uid,{data:r.data,w:r.w,h:r.h,ct:isCtd()?ME.ct:''});S.sigK=ME.uid;S.sigR=r;const b=$('#sigme');if(b)b.innerHTML=sigMeHTML();st('Assinatura salva')}
+/* cópia da assinatura para o RDO, no envio (sc) e na aprovação (sp) */
+function sigPara(o,suf){const r=sigMine();if(!r)return '';const id=o.id+'-'+suf;putPhoto(id,{data:r.data,w:r.w,h:r.h,ct:o.ct});return id}
+function vAssin(){$('#ttl').textContent='Minha assinatura';$('#back').hidden=false;
+  $('#main').innerHTML=`<h2 class="pgt">Minha assinatura</h2><p class="mut">Assine numa folha branca com caneta escura e fotografe com boa luz. O app recorta e limpa o fundo. A assinatura sai no PDF de cada RDO que você ${isPrin()?'aprovar':'enviar'}.</p>
+  <div class="xl" id="sigme">${sigMeHTML()}</div>`;sigLoad()}
+const sigView=(a,l)=>a?`<div class="sigc"><b>${l}</b>${a.sig?`<div class="sigim" data-fid="${esc(a.sig)}" role="img" aria-label="Assinatura de ${esc(a.nome)}"></div>`:'<div class="sigim sem"><span>sem foto da assinatura</span></div>'}<small>${esc(a.nome)}${a.mat?' · '+esc(a.mat):''} · ${fhora(a.em)}</small></div>`:'';
+
 /* ---------- fotos ---------- */
 const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
 function enc(im,max,q){const W=im.naturalWidth||im.videoWidth||im.width,H=im.naturalHeight||im.videoHeight||im.height,r=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*r));c.height=Math.max(1,Math.round(H*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const o={data:c.toDataURL('image/jpeg',q),w:c.width,h:c.height};c.width=c.height=0;return o}
@@ -1282,6 +1339,7 @@ async function getPhoto(id){const l=await fLocal(id);if(l)return l;if(!B||AU.st!
 function hydrate(root){for(const el of (root||document).querySelectorAll('[data-fid]:not([data-h])')){el.dataset.h='1';getPhoto(el.dataset.fid).then(r=>{if(r&&okImg(r.data))el.style.backgroundImage=`url('${r.data}')`})}}
 async function takePhotos(files,max,ct){const out=[];for(const f of files.slice(0,Math.max(0,max))){try{const r=await shrink(f),id=nid();putPhoto(id,{data:r.data,w:r.w,h:r.h,ct});out.push({id,w:r.w,h:r.h,t:r.t,leg:'',ts:Date.now()})}catch(e){st('Não foi possível ler uma das imagens')}}return out}
 async function addFiles(kind,files){
+  if(kind==='sig'){await sigSave(files[0]);return}
   if(kind==='ev'){const o=docs.get(S.cur);if(!canEdit(o))return;st('Processando foto…');const left=MAXEV-o.fotos.length,fora=files.length-Math.max(0,left);
     const got=await takePhotos(files,left,o.ct);if(fora>0)S.fora=`${pl(fora,'foto ficou','fotos ficaram')} de fora: o limite é de ${MAXEV} fotos por RDO.`;
     if(got.length){o.fotos.push(...got);persist(o)}if(S.view==='edit'&&S.cur===o.id&&S.tab==='fot')tFot(o);updSt();return}
@@ -1403,12 +1461,12 @@ function persistSoon(o){docs.set(o.id,o);if(!dirty.has(o.id))mark(o.id,'d');clea
 function efRefresh(o){const e=$('#efs');if(e)e.outerHTML=efTot(o)}
 function rdoAct(a,t,o){const now=Date.now(),arm=()=>{if(S.arm===a){S.arm='';return true}S.arm=a;tApr(o);return false};
   if(a==='enviar'){if(!canEdit(o))return;if(!isDate(o.data)||!o.os){S.tab='dia';vEdit();st('Preencha o nº da OS e a data antes de enviar');return}if(!arm())return;
-    const re=o.st==='devolvido'||o.hist.some(h=>h.t==='enviado');o.st='enviado';o.cab=cabFrom(docs.get(o.ctr))||o.cab;o.assC={nome:ME.nome,mat:ME.email||ME.mat,em:now};o.assP=null;o.hist.push({t:re?'reenviado':'enviado',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO enviado para aprovação');return}
-  if(a==='aprovar'){if(!canReview(o)||!arm())return;o.st='aprovado';o.assP={nome:ME.nome,mat:ME.mat,em:now};o.hist.push({t:'aprovado',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO aprovado');return}
+    const re=o.st==='devolvido'||o.hist.some(h=>h.t==='enviado');o.st='enviado';o.cab=cabFrom(docs.get(o.ctr))||o.cab;o.assC={nome:ME.nome,mat:ME.email||ME.mat,em:now,sig:sigPara(o,'sc')};o.assP=null;o.hist.push({t:re?'reenviado':'enviado',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO enviado para aprovação');return}
+  if(a==='aprovar'){if(!canReview(o)||!arm())return;o.st='aprovado';o.assP={nome:ME.nome,mat:ME.mat,em:now,sig:sigPara(o,'sp')};o.hist.push({t:'aprovado',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO aprovado');return}
   if(a==='devolver'){if(!canReview(o))return;if(!o.coment.trim()){S.arm='';S.msg='Para devolver, escreva nos comentários o que precisa ser corrigido.';tApr(o);const x=$('[data-k=coment]');if(x)x.focus();return}if(!arm())return;
     o.st='devolvido';o.hist.push({t:'devolvido',por:ME.nome,em:now,txt:cut(o.coment.trim(),1000)});persist(o);vEdit();st('RDO devolvido para a parceira');return}
-  if(a==='reabrir'){if(!isAdm()||o.st!=='aprovado'||!arm())return;o.st='devolvido';o.assP=null;o.hist.push({t:'reaberto',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO reaberto');return}
-  if(a==='delrdo'){if(!podeExcluir(o)||!arm())return;if(isCtd())o.st='rascunho';o.fotos.forEach(f=>rmPhoto(f.id,o.ct));rmDoc(o);S.view='list';render();st(`RDO de ${fdate(o.data)} excluído`)}}
+  if(a==='reabrir'){if(!isAdm()||o.st!=='aprovado'||!arm())return;if(o.assP&&o.assP.sig)rmPhoto(o.assP.sig,o.ct);o.st='devolvido';o.assP=null;o.hist.push({t:'reaberto',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO reaberto');return}
+  if(a==='delrdo'){if(!podeExcluir(o)||!arm())return;if(isCtd())o.st='rascunho';fotosOf(o).forEach(f=>rmPhoto(f.id,o.ct));rmDoc(o);S.view='list';render();st(`RDO de ${fdate(o.data)} excluído`)}}
 async function backup(btn){await busy(btn,'Preparando backup…',async()=>{const fotos={};for(const o of docs.values())for(const f of fotosOf(o)){const r=await getPhoto(f.id);if(r)fotos[f.id]={data:r.data,w:r.w,h:r.h}}
   try{await dl.save({filename:`Backup IEM - ${today()}.json`,data:new Blob([JSON.stringify({app:APPN,em:new Date().toISOString(),docs:[...docs.values()],fotos})],{type:'application/json'})});st('Backup salvo')}catch(e){st(dlErr(e))}})}
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!isAdm())return;
