@@ -11,6 +11,7 @@
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -428,6 +429,7 @@ const IC={user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
  img:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-10 9"/></svg>',
  search:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
  plus:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+ xls:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
  pdf:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 13h6M9 17h6"/></svg>'};
 const camBtn=(t,l,p)=>canCam()?`<button class="btn${p?' pri':''}" data-a="cam" data-t="${t}">${IC.cam} ${l}</button>`:`<label class="btn up${p?' pri':''}">${IC.cam} ${l}<input type="file" accept="image/*" capture="environment" data-up="${t}"></label>`;
 const b64u8=d=>{const s=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);return u};
@@ -1082,6 +1084,11 @@ function realiz(o,M){const R=(M||rdoMap()).get(osK(o.os))||[],E=R.map(r=>{const 
 const filtOrd=()=>{const f=S.pf;return ords().filter(o=>(!f.ct||o.pct===f.ct)&&(f.sit==='todas'||(f.sit==='ativas'?!encerr(o):o.sit===f.sit)))};
 const parcN=o=>o.pct?ctdaNome(o.pct):'Sem parceira';
 const ANXT=[['apr','APR'],['os','PDF da OS']],ANXMAX=10*1024*1024;
+/* APR: PDF, Excel ou foto; PDF da OS: PDF ou foto */
+const XLS={xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel',xlsm:'application/vnd.ms-excel.sheet.macroEnabled.12'};
+const ANXACC={apr:'application/pdf,image/*,.xlsx,.xls,.xlsm,'+Object.values(XLS).join(','),os:'application/pdf,image/*'};
+const extDe=n=>(String(n||'').match(/\.([a-z0-9]+)$/i)||['',''])[1].toLowerCase();
+const ehXls=f=>!!XLS[extDe(f.name)]||Object.values(XLS).includes(f.type);
 function normAnx(o,b){return Object.assign(b,{kind:'anx',ct:str(o.ct,40),ord:str(o.ord,40),tipo:o.tipo==='os'?'os':'apr',nome:str(o.nome,160)||'arquivo',mime:str(o.mime,80),tam:Math.max(0,+o.tam||0),n:Math.max(1,Math.min(40,Math.round(+o.n)||1)),
   por:o.por&&o.por.nome?{uid:str(o.por.uid,60),nome:str(o.por.nome,80)}:null,em:+o.em||0})}
 const anxOf=id=>[...docs.values()].filter(a=>a.kind==='anx'&&a.ord===id).sort((x,y)=>x.em-y.em);
@@ -1212,17 +1219,17 @@ const podeAnexar=o=>isPrin()||(isCtd()&&podeVerOrd(o));
 const podeRmAnx=x=>isPrin()||(isCtd()&&x.ct===ME.ct&&!!x.por&&x.por.uid===ME.uid);
 function anxHTML(o){const A=anxOf(o.id),pode=podeAnexar(o);
   return `<fieldset class="anx"><legend>Anexos</legend>${ANXT.map(([t,l])=>{const L=A.filter(x=>x.tipo===t);
-    return `<div class="anxg"><div class="anxh"><b>${l}</b>${pode?`<label class="btn sm up">+ Anexar${L.length?' outro':''}<input type="file" accept="application/pdf,image/*" data-anx="${t}" aria-label="Anexar ${l}"></label>`:''}</div>
-    ${L.length?L.map(x=>`<div class="anxr"><button class="anxb" data-a="planxbx" data-id="${esc(x.id)}" title="Baixar">${IC.pdf}<span>${esc(x.nome)}</span></button><small>${ktam(x.tam)}${x.por?' · '+esc(x.por.nome):''}${x.em?' · '+fhora(x.em):''}</small>${podeRmAnx(x)?`<button class="anxx" data-a="planxrm" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.nome)}">${S.arm==='planxrm'&&S.armId===x.id?'Remover?':'✕'}</button>`:''}</div>`).join(''):'<p class="mut anxv">Nenhum arquivo.</p>'}</div>`}).join('')}
-  <p class="note">PDF ou foto, até 10 MB. ${o.ct?`A ${esc(EMP.nome)} e a ${esc(ctdaNome(o.ct))} veem e baixam.`:'Escolha a parceira para ela também ver os anexos.'}</p></fieldset>`}
+    return `<div class="anxg"><div class="anxh"><b>${l}</b>${pode?`<label class="btn sm up">+ Anexar${L.length?' outro':''}<input type="file" accept="${ANXACC[t]}" data-anx="${t}" aria-label="Anexar ${l}"></label>`:''}</div>
+    ${L.length?L.map(x=>`<div class="anxr"><button class="anxb" data-a="planxbx" data-id="${esc(x.id)}" title="Baixar">${XLS[extDe(x.nome)]?IC.xls:IC.pdf}<span>${esc(x.nome)}</span></button><small>${ktam(x.tam)}${x.por?' · '+esc(x.por.nome):''}${x.em?' · '+fhora(x.em):''}</small>${podeRmAnx(x)?`<button class="anxx" data-a="planxrm" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.nome)}">${S.arm==='planxrm'&&S.armId===x.id?'Remover?':'✕'}</button>`:''}</div>`).join(''):'<p class="mut anxv">Nenhum arquivo.</p>'}</div>`}).join('')}
+  <p class="note">APR: PDF, Excel ou foto. PDF da OS: PDF ou foto. Até 10 MB. ${o.ct?`A ${esc(EMP.nome)} e a ${esc(ctdaNome(o.ct))} veem e baixam.`:'Escolha a parceira para ela também ver os anexos.'}</p></fieldset>`}
 const lerB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=()=>no(r.error);r.readAsDataURL(f)});
 async function anxAdd(el,o){const f=el.files&&el.files[0],tipo=el.dataset.anx==='os'?'os':'apr';el.value='';if(!f||!podeVerOrd(o)||!podeAnexar(o))return;
-  if(!/^(application\/pdf|image\/)/.test(f.type||'')&&!/\.pdf$/i.test(f.name)){st('Anexe um PDF ou uma foto');return}
+  const xl=tipo==='apr'&&ehXls(f);if(!xl&&!/^(application\/pdf|image\/)/.test(f.type||'')&&!/\.pdf$/i.test(f.name)){st(tipo==='apr'?'Anexe um PDF, uma planilha Excel ou uma foto':'Anexe um PDF ou uma foto');return}
   if(f.size>ANXMAX){st('O arquivo passa de 10 MB');return}
   st('Anexando…');let b=null;try{b=await lerB64(f)}catch(e){st('Não deu para ler o arquivo');return}
   const id=nid(),P=[];for(let k=0;k<b.length;k+=CHK)P.push(b.slice(k,k+CHK));
   P.forEach((d,k)=>putPhoto(id+'-'+k,{data:d,w:k,h:P.length,ct:o.ct||''}));
-  persist({id,kind:'anx',ct:o.ct||'',ord:o.id,tipo,nome:f.name.slice(0,160),mime:f.type||'application/pdf',tam:f.size,n:P.length,por:{uid:ME.uid,nome:ME.nome},em:Date.now(),created:Date.now()});
+  persist({id,kind:'anx',ct:o.ct||'',ord:o.id,tipo,nome:f.name.slice(0,160),mime:f.type||(xl?XLS[extDe(f.name)]||XLS.xlsx:'application/pdf'),tam:f.size,n:P.length,por:{uid:ME.uid,nome:ME.nome},em:Date.now(),created:Date.now()});
   if(S.view==='ord'&&S.cur===o.id)vOrd();st(`${tipo==='os'?'PDF da OS':'APR'} anexado`)}
 async function anxBaixar(x,btn){if(!x||x.kind!=='anx')return;const o=docs.get(x.ord);if(!(isPrin()||(isCtd()&&x.ct===ME.ct)))return;
   if(btn)btn.disabled=true;st('Baixando o anexo…');
