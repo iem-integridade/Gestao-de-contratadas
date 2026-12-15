@@ -261,6 +261,7 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .urow.pes .row .btn{min-height:36px}
 .pline{display:flex;align-items:center;justify-content:space-between;gap:10px}.pline .ui{display:flex;flex-direction:column;min-width:0}.pline small{color:var(--mut)}
 .stp button:disabled{opacity:.3;cursor:default}
+.semmat{color:#b45309;font-weight:700}
 
 </style>
 </head>
@@ -540,7 +541,7 @@ function norm(o){if(!o||typeof o!=='object'||!okId(o.id))return null;const b={id
   if(o.kind==='rdo'){const t=o.tempo||{},tv=v=>TEMPO.some(x=>x[0]===v)?v:'';
     return recount(Object.assign(b,{kind:'rdo',ct:str(o.ct,40),ctr:str(o.ctr,40),num:num(o.num),numMan:!!o.numMan,data:dt(o.data),turno:str(o.turno,80),tempo:{m:tv(t.m),t:tv(t.t),n:tv(t.n)},
       moi:lst(o.moi,1),mod:lst(o.mod,1),eq:lst(o.eq,1),ativ:str(o.ativ,20000),ocorr:str(o.ocorr,20000),coment:str(o.coment,8000),fotos:(Array.isArray(o.fotos)?o.fotos:[]).map(normF).filter(Boolean).slice(0,MAXEV),
-      st:ST[o.st]?o.st:'rascunho',cab:cabN(o.cab),lidos:(Array.isArray(o.lidos)?o.lidos:[]).filter(x=>x&&typeof x==='object'&&x.f).map(x=>({k:str(x.k,120),nome:str(x.nome,80),f:str(x.f,120),lista:x.lista==='moi'?'moi':'mod',em:+x.em||0})).slice(0,500),assC:ass(o.assC),assP:ass(o.assP),hist:(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&HT[h.t]).map(h=>({t:h.t,por:str(h.por,80),em:+h.em||0,txt:str(h.txt,4000)})).slice(-60)}))}
+      st:ST[o.st]?o.st:'rascunho',cab:cabN(o.cab),lidos:(Array.isArray(o.lidos)?o.lidos:[]).filter(x=>x&&typeof x==='object'&&x.f).map(x=>({k:str(x.k,120),nome:str(x.nome,80),mat:str(x.mat,40),f:str(x.f,120),lista:x.lista==='moi'?'moi':'mod',em:+x.em||0})).slice(0,500),assC:ass(o.assC),assP:ass(o.assP),hist:(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&HT[h.t]).map(h=>({t:h.t,por:str(h.por,80),em:+h.em||0,txt:str(h.txt,4000)})).slice(-60)}))}
   if(o.kind==='cracha')return Object.assign(b,{kind:'cracha',ct:str(o.ct,40),sn:str(o.sn,80).toLowerCase(),nome:str(o.nome,80),f:str(o.f,120),lista:o.lista==='moi'?'moi':'mod',mat:str(o.mat,40),ativo:o.ativo!==false});
   return null}
 /* cadastro do efetivo da contratada: uma pessoa por registro (kind 'cracha': nome, função, MOD/MOI, matrícula e, se tiver, o nº do crachá NFC) */
@@ -721,7 +722,8 @@ function tApr(o){const ed=canEdit(o),rv=canReview(o),H=[...o.hist].reverse();
   ${isAdm()&&o.st==='aprovado'?`<div class="row"><button class="btn" data-a="reabrir">${S.arm==='reabrir'?'Toque de novo para reabrir':'Reabrir RDO'}</button></div><p class="note">Reabrir devolve o RDO para a contratada e apaga a assinatura da aprovação.</p>`:''}
   <h3>PDF</h3><div class="row"><button class="btn${o.st==='aprovado'?' pri':''}" data-a="pdf">${IC.pdf} Baixar PDF do RDO</button></div>${o.st!=='aprovado'?`<p class="note">Enquanto o RDO não é aprovado, o PDF sai sem a assinatura da ${esc(EMP.nome)}.</p>`:''}
   <h3>Histórico</h3><ol class="hl">${H.map(h=>`<li><span class="hd">${fhora(h.em)}</span><span class="ht">${HT[h.t]}${h.por?`<small>${esc(h.por)}</small>`:''}${h.txt?`<small>“${esc(h.txt)}”</small>`:''}</span></li>`).join('')}</ol>
-  ${isCtd()&&o.st==='rascunho'?`<div class="row" style="margin-top:18px"><button class="btn del" data-a="delrdo">${S.arm==='delrdo'?'Toque de novo para apagar':'Apagar este rascunho'}</button></div>`:''}`;S.msg=''}
+  ${podeExcluir(o)?`<h3>Excluir</h3><p class="note">${isAdm()&&!(isCtd())?'Excluir apaga o RDO e as fotos dele de vez, para todos, mesmo se já foi enviado ou aprovado.':'Excluir apaga este RDO e as fotos dele de vez.'}</p><div class="row"><button class="btn del" data-a="delrdo">${S.arm==='delrdo'?'Toque de novo para excluir de vez':'Excluir este RDO'}</button></div>`:''}`;S.msg=''}
+const podeExcluir=o=>!!o&&o.kind==='rdo'&&(isAdm()||(isCtd()&&o.ct===ME.ct&&(o.st==='rascunho'||o.st==='devolvido')));
 
 /* cadastros (empresa principal) */
 function vCad(){if(!isPrin()){S.view='list';return vList()}$('#ttl').textContent='Contratadas e contratos';$('#back').hidden=false;const K=ctdas();
@@ -771,20 +773,22 @@ function vEfCad(){const ct=isCtd()?ME.ct:S.efCt,ed=isCtd()&&ct===ME.ct;if(!ct||!
   const known=[...new Set(ctrsOf(ct).flatMap(c=>[...c.mod,...c.moi].map(x=>x.f)).concat(P.map(p=>p.f)))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
   $('#main').innerHTML=`<h2>Cadastro do efetivo</h2><p class="mut">${ed?'O pessoal da sua empresa. No RDO, marque quem veio ou leia o crachá: o efetivo por função se soma sozinho.':esc(ctdaNome(ct))+' · cadastro feito pela contratada (só leitura)'}</p>
   <div class="sum efs"><div class="rb"><span class="mut">Ativos</span><span class="n">${A.length}</span></div><div class="rb"><span class="mut">Direta (MOD)</span><span class="n">${A.filter(p=>p.lista==='mod').length}</span></div><div class="rb"><span class="mut">Indireta (MOI)</span><span class="n">${A.filter(p=>p.lista==='moi').length}</span></div><div class="rb"><span class="mut">Com crachá</span><span class="n">${A.filter(p=>p.sn).length}</span></div></div>
+  ${A.some(p=>!p.mat)?`<p class="note">${pl(A.filter(p=>!p.mat).length,'pessoa ativa está','pessoas ativas estão')} sem matrícula.${ed?' Toque em “Editar” para completar.':''}</p>`:''}
   ${NFC.msg&&S.view==='efcad'?`<p class="nfcm" role="status">${esc(NFC.msg)}</p>`:''}
-  ${ed?`<form class="xl aform" data-pnova><h3>Adicionar pessoa</h3><div class="grid"><label class="f"><span>Nome</span><input name="nome" maxlength="80" autocomplete="off" required></label><label class="f"><span>Função</span><input name="f" list="pfl" maxlength="120" autocomplete="off" required></label>
-    <label class="f"><span>Matrícula na empresa (opcional)</span><input name="mat" maxlength="40" autocomplete="off"></label><label class="f"><span>Mão de obra</span><select name="lista"><option value="mod">Direta (MOD)</option><option value="moi">Indireta (MOI)</option></select></label></div>
+  ${ed?`<form class="xl aform" data-pnova><h3>Adicionar pessoa</h3><div class="grid"><label class="f"><span>Nome</span><input name="nome" maxlength="80" autocomplete="off" required></label><label class="f"><span>Matrícula</span><input name="mat" maxlength="40" autocomplete="off" required></label>
+    <label class="f"><span>Função</span><input name="f" list="pfl" maxlength="120" autocomplete="off" required></label><label class="f"><span>Mão de obra</span><select name="lista"><option value="mod">Direta (MOD)</option><option value="moi">Indireta (MOI)</option></select></label></div>
     <datalist id="pfl">${known.map(f=>`<option value="${esc(f)}">`).join('')}</datalist><button class="btn pri sm">Adicionar</button></form>
-   <details class="xl"><summary><b>Colar uma lista do Excel</b></summary><form class="aform" data-plote><p class="mut">Uma pessoa por linha: nome, função, MOD ou MOI e matrícula, separados por tabulação (ao colar do Excel) ou por ponto e vírgula. Só o nome e a função são obrigatórios.</p><textarea name="t" rows="6" placeholder="João Silva; Caldeireiro; MOD; 1234"></textarea><button class="btn sm">Adicionar a lista</button></form></details>`:''}
+   <details class="xl"><summary><b>Colar uma lista do Excel</b></summary><form class="aform" data-plote><p class="mut">Uma pessoa por linha: nome, função, MOD ou MOI e matrícula, separados por tabulação (ao colar do Excel) ou por ponto e vírgula. Nome, função e matrícula são obrigatórios; se faltar MOD ou MOI, o app usa a lista do contrato.</p><textarea name="t" rows="6" placeholder="João Silva; Caldeireiro; MOD; 1234"></textarea><button class="btn sm">Adicionar a lista</button></form></details>`:''}
   ${P.length>6?`<div class="row"><input type="search" data-eq value="${esc(S.eq||'')}" placeholder="Procurar por nome, função, matrícula ou crachá" aria-label="Procurar no efetivo" style="flex:1"></div>`:''}
   <div id="plist">${pRows(ct,ed)}</div>`}
 function pRows(ct,ed){const q=nrm(S.eq||''),P=pessoas(ct).filter(p=>!q||nrm([p.nome,p.f,p.mat,p.sn].join(' ')).includes(q)),nfc=ed&&nfcOk();
   if(!P.length)return `<div class="empty"><p class="mut">${q?'Ninguém encontrado.':'Ninguém cadastrado ainda.'}</p></div>`;
-  return P.map(p=>`<div class="urow pes${p.ativo===false?' ina':''}">${ed&&S.pEd!==p.id?`<div class="pline"><div class="ui"><b>${esc(p.nome||'—')}</b><small>${esc(p.f)} · ${p.lista==='moi'?'MOI':'MOD'}${p.mat?' · matrícula '+esc(p.mat):''}${p.sn?' · com crachá':''}${p.ativo===false?' · desativado':''}</small></div><button class="btn sm" data-ped="${esc(p.id)}">Editar</button></div>`:ed?`<div class="grid"><label class="f"><span>Nome</span><input data-pn="${esc(p.id)}" value="${esc(p.nome)}" maxlength="80"></label><label class="f"><span>Função</span><input data-pf="${esc(p.id)}" list="pfl" value="${esc(p.f)}" maxlength="120"></label>
-     <label class="f"><span>Matrícula</span><input data-pm="${esc(p.id)}" value="${esc(p.mat)}" maxlength="40"></label><label class="f"><span>Mão de obra</span><select data-pl="${esc(p.id)}"><option value="mod"${p.lista==='mod'?' selected':''}>Direta (MOD)</option><option value="moi"${p.lista==='moi'?' selected':''}>Indireta (MOI)</option></select></label></div>
+  return P.map(p=>`<div class="urow pes${p.ativo===false?' ina':''}">${ed&&S.pEd!==p.id?`<div class="pline"><div class="ui"><b>${esc(p.nome||'—')}</b><small>${matTxt(p)} · ${esc(p.f)} · ${p.lista==='moi'?'MOI':'MOD'}${p.sn?' · com crachá':''}${p.ativo===false?' · desativado':''}</small></div><button class="btn sm" data-ped="${esc(p.id)}">Editar</button></div>`:ed?`<div class="grid"><label class="f"><span>Nome</span><input data-pn="${esc(p.id)}" value="${esc(p.nome)}" maxlength="80"></label><label class="f"><span>Matrícula</span><input data-pm="${esc(p.id)}" value="${esc(p.mat)}" maxlength="40" placeholder="obrigatória"></label>
+     <label class="f"><span>Função</span><input data-pf="${esc(p.id)}" list="pfl" value="${esc(p.f)}" maxlength="120"></label><label class="f"><span>Mão de obra</span><select data-pl="${esc(p.id)}"><option value="mod"${p.lista==='mod'?' selected':''}>Direta (MOD)</option><option value="moi"${p.lista==='moi'?' selected':''}>Indireta (MOI)</option></select></label></div>
     <div class="row"><small class="mut">${p.sn?`Crachá ${esc(p.sn)}`:'Sem crachá'}${p.ativo===false?' · desativado':''}</small><span class="sp"></span>${nfc?`<button class="btn sm" data-pcr="${esc(p.id)}">${NFC.on&&NFC.alvo===p.id?'Aproxime o crachá…':p.sn?'Trocar crachá':'Ligar crachá'}</button>`:''}${p.sn?`<button class="btn sm" data-psn="${esc(p.id)}">Tirar crachá</button>`:''}
      <button class="btn sm" data-pativo="${esc(p.id)}">${p.ativo===false?'Reativar':'Desativar'}</button><button class="btn sm del" data-px="${esc(p.id)}">${S.arm==='px'+p.id?'Toque de novo':'Apagar'}</button><button class="btn sm pri" data-ped="">Pronto</button></div>`
-   :`<div class="ui"><b>${esc(p.nome||'—')}</b><small>${esc(p.f)} · ${p.lista==='moi'?'MOI':'MOD'}${p.mat?' · matrícula '+esc(p.mat):''}${p.sn?' · com crachá':''}${p.ativo===false?' · desativado':''}</small></div>`}</div>`).join('')}
+   :`<div class="ui"><b>${esc(p.nome||'—')}</b><small>${matTxt(p)} · ${esc(p.f)} · ${p.lista==='moi'?'MOI':'MOD'}${p.sn?' · com crachá':''}${p.ativo===false?' · desativado':''}</small></div>`}</div>`).join('')}
+const matTxt=p=>p.mat?`Matrícula ${esc(p.mat)}`:'<span class="semmat">sem matrícula</span>';
 function render(){render0();dChrome()}
 function render0(){const keep=S.menu&&S.outArm;$('#menu').hidden=true;S.menu=keep;drawMenu();if(AU.st!=='in'){AU.st==='out'?vLogin():AU.st==='pend'?vPend():vBoot();return}
   if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
@@ -981,7 +985,7 @@ const nfcOk=()=>'NDEFReader' in window&&window.isSecureContext;
 const toque=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
 const funcs=o=>[...new Set([...o.mod.map(x=>x.f),...o.moi.map(x=>x.f)])];
 const guessL=(o,f)=>o.moi.some(x=>nrm(x.f)===nrm(f))?'moi':'mod';
-function presList(o,ed){return `<ul>${(o.lidos||[]).map((x,j)=>`<li><span>${esc(x.nome||'Sem nome')}<small>${esc(x.f)} · ${x.lista==='moi'?'MOI':'MOD'}${x.k.startsWith('p:')?'':' · só pelo crachá'}</small></span>${ed?`<button type="button" data-lido="${j}" aria-label="Tirar ${esc(x.nome||x.f)} da presença">${S.arm==='lido'+j?'Tirar?':'✕'}</button>`:''}</li>`).join('')}</ul>`}
+function presList(o,ed){return `<ul>${(o.lidos||[]).map((x,j)=>`<li><span>${esc(x.nome||'Sem nome')}<small>${(()=>{const p=x.k.startsWith('p:')&&docs.get(x.k.slice(2)),m=(p&&p.mat)||x.mat;return m?'Matrícula '+esc(m)+' · ':''})()}${esc(x.f)} · ${x.lista==='moi'?'MOI':'MOD'}${x.k.startsWith('p:')?'':' · só pelo crachá'}</small></span>${ed?`<button type="button" data-lido="${j}" aria-label="Tirar ${esc(x.nome||x.f)} da presença">${S.arm==='lido'+j?'Tirar?':'✕'}</button>`:''}</li>`).join('')}</ul>`}
 function presCheck(o,P){const on=new Set((o.lidos||[]).map(l=>l.k)),pv=prevRdo(o),pvp=pv&&(pv.lidos||[]).some(l=>l.k.startsWith('p:'));
   return `<div class="pchk">${P.length>8||pvp?`<div class="row">${P.length>8?'<input type="search" data-pq placeholder="Procurar no efetivo" aria-label="Procurar no efetivo">':''}${pvp?`<button type="button" class="btn sm" data-a="presprev">Mesmas pessoas do RDO nº ${pv.num}</button>`:''}</div>`:''}
    ${[['mod','Direta (MOD)'],['moi','Indireta (MOI)']].map(([k,t])=>{const G=P.filter(p=>p.lista===k);return G.length?`<h4>${t}</h4>${G.map(p=>`<label class="pck" data-txt="${esc(nrm([p.nome,p.f,p.mat].join(' ')))}"><input type="checkbox" data-pres="${esc(p.id)}"${on.has('p:'+p.id)?' checked':''}><span><b>${esc(p.nome||'Sem nome')}</b><small>${esc(p.f)}${p.mat?' · '+esc(p.mat):''}</small></span></label>`).join('')}`:''}).join('')}</div>`}
@@ -993,6 +997,7 @@ function presCard(o){const ed=canEdit(o),L=o.lidos||[];
   ${NFC.msg?`<p class="nfcm" role="status">${esc(NFC.msg)}</p>`:''}
   ${p?`<form class="nfcreg" data-nfcreg><b>Crachá novo</b><small class="mut">${p.sn?`Nº de série ${esc(p.sn)}. `:''}Diga de quem é: a pessoa entra no cadastro do efetivo com este crachá.</small>
     <label class="f"><span>Nome</span><input name="nome" maxlength="80" value="${esc(p.nome||'')}" autocomplete="off"></label>
+    <label class="f"><span>Matrícula</span><input name="mat" maxlength="40" value="${esc(p.mat||'')}" autocomplete="off" required></label>
     <label class="f"><span>Função</span><input name="f" list="nfcfl" maxlength="120" value="${esc(p.f||'')}" autocomplete="off" required><datalist id="nfcfl">${funcs(o).map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label>
     <div class="row"><label class="chk1"><input type="radio" name="lista" value="mod"${guessL(o,p.f||'')==='mod'?' checked':''}> Direta (MOD)</label><label class="chk1"><input type="radio" name="lista" value="moi"${guessL(o,p.f||'')==='moi'?' checked':''}> Indireta (MOI)</label></div>
     <div class="row"><button class="btn pri sm">Salvar e contar</button><button type="button" class="btn sm" data-a="nfcx">Cancelar</button></div></form>`:''}
@@ -1002,7 +1007,7 @@ function presCard(o){const ed=canEdit(o),L=o.lidos||[];
   ${L.length?`<details class="lidos"${S.lidosOpen?' open':''}><summary>Presentes neste RDO (${L.length})</summary>${presList(o,true)}</details>`:''}</div>`}
 const nfcCard=presCard;
 function drawNfc(o){const el=$('#nfc');if(el&&o)el.outerHTML=presCard(o)}
-function presAdd(o,p,via){const k='p:'+p.id;if((o.lidos||[]).some(x=>x.k===k))return false;o.lidos.push({k,nome:p.nome,f:p.f,lista:p.lista,em:Date.now()});return true}
+function presAdd(o,p,via){const k='p:'+p.id;if((o.lidos||[]).some(x=>x.k===k))return false;o.lidos.push({k,nome:p.nome,mat:p.mat||'',f:p.f,lista:p.lista,em:Date.now()});return true}
 function presSet(o,id,on){const p=docs.get(id);if(!p||p.kind!=='cracha'||p.ct!==o.ct)return;if(on)presAdd(o,p);else o.lidos=o.lidos.filter(x=>x.k!=='p:'+id);recount(o);persist(o)}
 async function nfcStart(alvo){if(!nfcOk()||NFC.on)return;const o=docs.get(S.cur);if(alvo?!isCtd():!canEdit(o))return;NFC.msg='';NFC.alvo=alvo||'';
   try{const r=new NDEFReader(),ac=new AbortController();await r.scan({signal:ac.signal});NFC.on=true;NFC.ac=ac;
@@ -1026,10 +1031,11 @@ function nfcRead(e){const sn=String(e.serialNumber||'').toLowerCase().slice(0,80
   const o=docs.get(S.cur);if(!canEdit(o)||S.view!=='edit'){nfcStop(true);return}
   const reg=sn&&pessoas(o.ct).find(c=>c.sn===sn);if(reg){countBadge(o,reg);return}
   const inf=badgeInfo(e.message&&e.message.records,o);
-  if(inf&&!inf.pend&&inf.nome){countBadge(o,novaPessoa(o.ct,{nome:inf.nome,f:inf.f,lista:inf.lista||guessL(o,inf.f),mat:inf.mat,sn}));return}
+  if(inf&&!inf.pend&&inf.nome&&inf.mat){const same=pessoas(o.ct).find(x=>x.mat&&nrm(x.mat)===nrm(inf.mat));if(same){if(sn&&!same.sn){same.sn=sn;persist(same)}countBadge(o,same);return}countBadge(o,novaPessoa(o.ct,{nome:inf.nome,f:inf.f,lista:inf.lista||guessL(o,inf.f),mat:inf.mat,sn}));return}
+  if(inf&&!inf.pend&&inf.nome){NFC.pend={sn,nome:inf.nome,f:inf.f,mat:''};NFC.msg='Falta a matrícula desta pessoa.';drawNfc(o);return}
   if(inf&&!inf.pend){countAnon(o,{nome:'',f:inf.f,lista:inf.lista||guessL(o,inf.f)},sn?'s:'+sn:'t:'+nrm(inf.f)+':'+Date.now());return}
   if(!sn&&!inf){NFC.msg='O crachá não tem número de série nem função gravada.';drawNfc(o);return}
-  NFC.pend={sn,nome:inf?inf.nome:'',f:inf?inf.f:''};NFC.msg='';drawNfc(o);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(x){}}
+  NFC.pend={sn,nome:inf?inf.nome:'',f:inf?inf.f:'',mat:inf&&inf.mat||''};NFC.msg='';drawNfc(o);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(x){}}
 function countBadge(o,p){if(p.ativo===false){p.ativo=true;persist(p)}const ok=presAdd(o,p);NFC.pend=null;NFC.msg=ok?`${p.nome?p.nome+' — ':''}${p.f}: presente.`:`Já está presente neste RDO: ${p.nome||p.f}.`;
   if(ok){recount(o);persist(o);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}if(S.view==='edit'&&S.tab==='efe'&&S.cur===o.id)tEfe(o)}
 function countAnon(o,b,key){if((o.lidos||[]).some(x=>x.k===key)){NFC.msg=`Já contado neste RDO: ${b.f}.`;drawNfc(o);return}
@@ -1047,7 +1053,7 @@ function rdoAct(a,t,o){const now=Date.now(),arm=()=>{if(S.arm===a){S.arm='';retu
   if(a==='devolver'){if(!canReview(o))return;if(!o.coment.trim()){S.arm='';S.msg='Para devolver, escreva nos comentários o que precisa ser corrigido.';tApr(o);const x=$('[data-k=coment]');if(x)x.focus();return}if(!arm())return;
     o.st='devolvido';o.hist.push({t:'devolvido',por:ME.nome,em:now,txt:cut(o.coment.trim(),1000)});persist(o);vEdit();st('RDO devolvido para a contratada');return}
   if(a==='reabrir'){if(!isAdm()||o.st!=='aprovado'||!arm())return;o.st='devolvido';o.assP=null;o.hist.push({t:'reaberto',por:ME.nome,em:now,txt:''});persist(o);vEdit();st('RDO reaberto');return}
-  if(a==='delrdo'){if(!isCtd()||o.st!=='rascunho'||!arm())return;o.fotos.forEach(f=>rmPhoto(f.id,o.ct));rmDoc(o);S.view='list';render();st('Rascunho apagado')}}
+  if(a==='delrdo'){if(!podeExcluir(o)||!arm())return;if(isCtd())o.st='rascunho';o.fotos.forEach(f=>rmPhoto(f.id,o.ct));rmDoc(o);S.view='list';render();st(`RDO nº ${o.num||''} excluído`)}}
 async function backup(btn){await busy(btn,'Preparando backup…',async()=>{const fotos={};for(const o of docs.values())for(const f of fotosOf(o)){const r=await getPhoto(f.id);if(r)fotos[f.id]={data:r.data,w:r.w,h:r.h}}
   try{await dl.save({filename:`Backup RDO - ${today()}.json`,data:new Blob([JSON.stringify({app:'RDO Contratadas',em:new Date().toISOString(),docs:[...docs.values()],fotos})],{type:'application/json'})});st('Backup salvo')}catch(e){st(dlErr(e))}})}
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!isAdm())return;
@@ -1119,17 +1125,19 @@ document.addEventListener('submit',e=>{const f=e.target;
   if(f.dataset.efadd){e.preventDefault();const o=docs.get(S.cur),k=f.dataset.efadd,v=String(new FormData(f).get('f')||'').trim().replace(/\s+/g,' ').slice(0,120);if(!canEdit(o)||!v||!o[k])return;
     if(o[k].some(x=>nrm(x.f)===nrm(v))){st('Já está na lista');return}o[k].push({f:v,p:0,r:0});persist(o);tEfe(o);return}
   if(f.dataset.nfcreg!==undefined){e.preventDefault();const o=docs.get(S.cur),p=NFC.pend;if(!canEdit(o)||!p)return;const d=new FormData(f),nome=String(d.get('nome')||'').trim().replace(/\s+/g,' ').slice(0,80),fn=String(d.get('f')||'').trim().replace(/\s+/g,' ').slice(0,120);
-    if(!fn){NFC.msg='Escreva a função da pessoa.';drawNfc(o);return}const known=funcs(o).find(k=>nrm(k)===nrm(fn)),f2=known||fn,lista=known?guessL(o,known):d.get('lista')==='moi'?'moi':'mod';
-    const ex=p.sn&&pessoas(o.ct).find(x=>x.sn===p.sn);if(ex){Object.assign(ex,{nome,f:f2,lista});persist(ex);countBadge(o,ex);return}
-    countBadge(o,novaPessoa(o.ct,{nome,f:f2,lista,sn:p.sn}));return}
+    const mat=String(d.get('mat')||'').trim().slice(0,40);
+    if(!fn||!mat){NFC.pend=Object.assign(p,{nome,f:fn,mat});NFC.msg=!fn?'Escreva a função da pessoa.':'Escreva a matrícula da pessoa.';drawNfc(o);return}const known=funcs(o).find(k=>nrm(k)===nrm(fn)),f2=known||fn,lista=known?guessL(o,known):d.get('lista')==='moi'?'moi':'mod';
+    const ex=(p.sn&&pessoas(o.ct).find(x=>x.sn===p.sn))||pessoas(o.ct).find(x=>x.mat&&nrm(x.mat)===nrm(mat));if(ex){Object.assign(ex,{nome:nome||ex.nome,f:f2,lista,mat});if(p.sn)ex.sn=p.sn;persist(ex);countBadge(o,ex);return}
+    countBadge(o,novaPessoa(o.ct,{nome,f:f2,lista,mat,sn:p.sn}));return}
   if(f.dataset.pnova!==undefined){e.preventDefault();if(!isCtd())return;const d=new FormData(f),nome=String(d.get('nome')||'').trim().replace(/\s+/g,' ').slice(0,80),fn=String(d.get('f')||'').trim().replace(/\s+/g,' ').slice(0,120);
-    if(nome.length<2||!fn){st('Escreva o nome e a função');return}if(pessoas(ME.ct).some(x=>nrm(x.nome)===nrm(nome)&&nrm(x.f)===nrm(fn))){st('Esta pessoa já está no cadastro');return}
-    novaPessoa(ME.ct,{nome,f:fn,lista:d.get('lista'),mat:String(d.get('mat')||'').trim().slice(0,40)});vEfCad();st(`${nome} cadastrado(a)`);const x=$('[data-pnova] [name=nome]');if(x)x.focus();return}
-  if(f.dataset.plote!==undefined){e.preventDefault();if(!isCtd())return;const moi=new Set(ctrsOf(ME.ct).flatMap(c=>c.moi.map(x=>nrm(x.f)))),have=new Set(pessoas(ME.ct).map(x=>nrm(x.nome)+'|'+nrm(x.f)));let n=0,dup=0;
-    for(const ln of String(new FormData(f).get('t')||'').split(/\r?\n/)){const c=ln.split(/\t|;/).map(x=>x.trim().replace(/\s+/g,' '));const nome=(c[0]||'').slice(0,80),fn=(c[1]||'').slice(0,120);if(nome.length<2||!fn)continue;
-      const key=nrm(nome)+'|'+nrm(fn);if(have.has(key)){dup++;continue}have.add(key);const tp=nrm(c[2]||''),lista=/^moi|indir/.test(tp)?'moi':/^mod|dir/.test(tp)?'mod':moi.has(nrm(fn))?'moi':'mod';
-      novaPessoa(ME.ct,{nome,f:fn,lista,mat:(c[3]||'').slice(0,40)});n++}
-    vEfCad();st(`${pl(n,'pessoa adicionada','pessoas adicionadas')}${dup?` · ${pl(dup,'já estava','já estavam')} no cadastro`:''}`);return}
+    const mat=String(d.get('mat')||'').trim().slice(0,40);
+    if(nome.length<2||!fn||!mat){st('Escreva o nome, a matrícula e a função');return}const dup=pessoas(ME.ct).find(x=>x.mat&&nrm(x.mat)===nrm(mat));if(dup){st(`A matrícula ${mat} já é de ${dup.nome}`);return}
+    novaPessoa(ME.ct,{nome,f:fn,lista:d.get('lista'),mat});vEfCad();st(`${nome} cadastrado(a)`);const x=$('[data-pnova] [name=nome]');if(x)x.focus();return}
+  if(f.dataset.plote!==undefined){e.preventDefault();if(!isCtd())return;const moi=new Set(ctrsOf(ME.ct).flatMap(c=>c.moi.map(x=>nrm(x.f)))),have=new Set(pessoas(ME.ct).filter(x=>x.mat).map(x=>nrm(x.mat)));let n=0,dup=0,sem=0;
+    for(const ln of String(new FormData(f).get('t')||'').split(/\r?\n/)){const c=ln.split(/\t|;/).map(x=>x.trim().replace(/\s+/g,' '));const nome=(c[0]||'').slice(0,80),fn=(c[1]||'').slice(0,120),mat=(c[3]||'').slice(0,40);if(nome.length<2||!fn)continue;if(!mat){sem++;continue}
+      const key=nrm(mat);if(have.has(key)){dup++;continue}have.add(key);const tp=nrm(c[2]||''),lista=/^moi|indir/.test(tp)?'moi':/^mod|dir/.test(tp)?'mod':moi.has(nrm(fn))?'moi':'mod';
+      novaPessoa(ME.ct,{nome,f:fn,lista,mat});n++}
+    vEfCad();st(`${pl(n,'pessoa adicionada','pessoas adicionadas')}${dup?` · ${pl(dup,'matrícula já estava','matrículas já estavam')} no cadastro`:''}${sem?` · ${pl(sem,'linha sem matrícula ficou','linhas sem matrícula ficaram')} de fora`:''}`);return}
   if(f.dataset.novactda!==undefined){e.preventDefault();const v=String(new FormData(f).get('nome')||'').trim().replace(/\s+/g,' ').slice(0,120);if(!isPrin()||v.length<2){st('Escreva o nome da contratada');return}
     const id=nid();persist({id,kind:'ctda',ct:id,nome:v,logo:null,created:Date.now()});vCad();st('Contratada cadastrada');return}
   if(f.dataset.emp!==undefined){e.preventDefault();if(!isAdm())return;const d=new FormData(f),n=String(d.get('nome')||'').trim().slice(0,80)||EMP0,r=String(d.get('rodape')||'').trim().slice(0,300);
