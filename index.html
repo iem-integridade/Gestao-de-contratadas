@@ -367,7 +367,7 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
   .otab tr{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:4px 0}.otab tbody tr:last-child td{border:0}
   .otab td{border:0;padding:3px 10px;display:flex;gap:10px;white-space:normal!important}.otab td::before{content:attr(data-l);color:var(--mut);font-size:12px;min-width:80px;flex:none;padding-top:2px}
   .otab tr.atr td:first-child{box-shadow:none}.otab tr.atr{border-left:4px solid #c81e1e}}
-@media(min-width:761px){.otab{table-layout:fixed}.otab th:nth-child(1){width:118px}.otab th:nth-child(3){width:13%}.otab th:nth-child(4){width:100px}.otab th:nth-child(5){width:160px}.otab th:nth-child(6){width:118px}.otab th:nth-child(7){width:92px}.otab th:nth-child(8){width:150px}}
+@media(min-width:761px){.otab:not(.mtab){table-layout:fixed}.otab:not(.mtab) th:nth-child(1){width:118px}.otab:not(.mtab) th:nth-child(3){width:13%}.otab:not(.mtab) th:nth-child(4){width:100px}.otab:not(.mtab) th:nth-child(5){width:160px}.otab:not(.mtab) th:nth-child(6){width:118px}.otab:not(.mtab) th:nth-child(7){width:92px}.otab:not(.mtab) th:nth-child(8){width:150px}}
 .osc{margin:14px 0 2px;font-size:15px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.osc small{color:var(--mut);font-weight:500;font-size:13px}
 @media (min-width:1024px){.dtp .pmodo{display:none}}
 
@@ -411,6 +411,21 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 @media (min-width:1024px){.dtp .msegm{display:none}}
 @media(max-width:760px){.mit thead{display:none}.mit,.mit tbody,.mit tr,.mit td{display:block;width:100%}.mit tr{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:4px 0}
   .mit td{border:0;padding:3px 10px;display:flex;justify-content:space-between;gap:10px;text-align:right}.mit td::before{content:attr(data-l);color:var(--mut);font-size:12px;text-align:left}.mit tr.tot td::before{content:none}}
+
+/* indicadores: séries 1 e 2 da paleta validada (claro / escuro) */
+:root{--s1:#257de0;--s2:#f47230}
+@supports (color:light-dark(#000,#fff)){:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}}
+.itil{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}.itil .n{font-size:clamp(20px,2.6vw,28px)!important}
+.icard{padding:6px 16px 12px;margin:12px 0}.icard h3{margin:10px 0 2px}.isub{margin:0 0 6px;font-size:13px}
+.ich{width:100%;height:auto;display:block;max-height:280px}
+.ich .igr{stroke:var(--line);stroke-width:1}.ich .ibase{stroke:var(--mut);stroke-width:1}.ich .iax{fill:var(--mut);font-size:11px;font-family:inherit}.ich .isel{fill:var(--ink);font-weight:700}
+.ich .ival{fill:var(--ink);font-size:11px;font-weight:700;font-family:inherit}.ich path.ibr.s1{fill:var(--s1)}.ich path.ibr.s2{fill:var(--s2)}
+.ich path.iln{fill:none;stroke-width:2}.ich .iln.s1{stroke:var(--s1)}.ich .iln.s2{stroke:var(--s2)}.ich .ipt{stroke:var(--bg);stroke-width:1.5}.ich .ipt.s1{fill:var(--s1)}.ich .ipt.s2{fill:var(--s2)}
+.ich .ihit{fill:transparent}.ich .ihit:hover{fill:var(--line);fill-opacity:.35}
+.ileg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink);margin:2px 0 4px}.ileg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.ileg i.s1{background:var(--s1)}.ileg i.s2{background:var(--s2)}
+.ibar{display:inline-block;width:110px;height:10px;border-radius:5px;background:var(--line);vertical-align:middle;overflow:hidden}.ibar i{display:block;height:100%;background:var(--s1);border-radius:5px}
+@media (min-width:1024px){.dtp .msegm{display:none}}
+.mtab{table-layout:auto}.mtab td:first-child{min-width:140px}
 
 </style>
 </head>
@@ -780,7 +795,7 @@ function vPend(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');const 
   clearTimeout(pendT);pendT=setTimeout(()=>{if(AU.st==='pend'&&!document.hidden)recheck()},20000)}
 function vBoot(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');$('#main').innerHTML='<div class="empty"><p><b>Abrindo…</b></p></div>'}
 const meLine=()=>ME?ME.tipo==='contratada'?`${esc(ME.email)} · ${esc(ctdaNome(ME.ct))}`:`Matrícula ${esc(ME.mat)}${isAdm()?' · administrador':''}`:'';
-const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isPrin()?'<button data-a="plan">Planejamento</button>':''}${isCtd()?'<button data-a="plordp">Ordens</button>':''}${isPrin()||isCtd()?'<button data-a="mdl">Medição</button>':''}${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Parceiras e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${ME?'<button data-a="plsig">Minha assinatura</button>':''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${temaHTML()}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
+const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isPrin()?'<button data-a="plan">Planejamento</button>':''}${isCtd()?'<button data-a="plordp">Ordens</button>':''}${isPrin()||isCtd()?'<button data-a="mdl">Medição</button>':''}${isPrin()&&DESK()?'<button data-a="idl">Indicadores</button>':''}${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Parceiras e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${ME?'<button data-a="plsig">Minha assinatura</button>':''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${temaHTML()}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
 function drawMenu(){const m=$('#mnu'),b=$('#menu');if(!m||!b)return;const on=!!S.menu&&!b.hidden;b.setAttribute('aria-expanded',String(on));if(!on){m.hidden=true;m.innerHTML='';return}m.innerHTML=menuHTML();m.hidden=false}
 const bg=f=>!f?'':f.t?`style="background-image:url('${f.t}')"`:`data-fid="${esc(f.id)}"`;
 const kcard=(at,id,t,sub,f,R)=>`<button class="kc" ${at}="${esc(id)}"><span class="kh"><span class="kt"><b>${t}</b><small>${sub}</small></span><span class="kth" ${bg(f)}>${f?'':'sem foto'}</span></span><span class="kr">${R.map(([k,v])=>`<span>${k}:</span><span>${v}</span>`).join('')}</span></button>`;
@@ -827,13 +842,14 @@ function vListD(){
   drawMenu()}
 function dChrome(){const d=DESK()&&AU.st==='in';document.body.classList.toggle('dk',d&&S.view==='list');document.body.classList.toggle('dkw',d&&S.view!=='list');
   const nv=$('#dnav'),ctN=n=>n?`<span class="ct" title="aguardando">${n}</span>`:'',nR=d?visRdos().filter(o=>o.st===(isPrin()?'enviado':'devolvido')).length:0,nU=d&&isAdm()?(UL||[]).filter(u=>u.status==='pendente'||isReq(u)).length:0,nM=d?medsVis().filter(m=>m.st===(isPrin()?'enviado':'devolvido')).length:0;
-  if(nv)nv.innerHTML=d?`<button data-a="home"${['list','edit','novo','cad','ctr','users','efcad','ordp'].includes(S.view)||(S.view==='ord'&&isCtd())?' aria-current="page"':''}>RDOs${ctN(nR)}</button>${isPrin()?`<button data-a="plan"${['plan','ord','osab'].includes(S.view)?' aria-current="page"':''}>Planejamento</button>`:''}${isPrin()||isCtd()?`<button data-a="mdl"${['medl','medr','med','mednovo'].includes(S.view)?' aria-current="page"':''}>Medição${ctN(nM)}</button>`:''}`:'';
-  const tp=$('#dtop'),mv=d&&(S.view==='list'||(isPrin()&&['cad','ctr','users','efcad','plan','osab'].includes(S.view))||(isCtd()&&S.view==='ordp')||((isPrin()||isCtd())&&['medl','medr'].includes(S.view))),secP=['plan','osab'].includes(S.view),secM=['medl','medr'].includes(S.view),cur=v=>v.includes(S.view)?' aria-current="page"':'';document.body.classList.toggle('dtp',mv);
+  if(nv)nv.innerHTML=d?`<button data-a="home"${['list','edit','novo','cad','ctr','users','efcad','ordp'].includes(S.view)||(S.view==='ord'&&isCtd())?' aria-current="page"':''}>RDOs${ctN(nR)}</button>${isPrin()?`<button data-a="plan"${['plan','ord','osab'].includes(S.view)?' aria-current="page"':''}>Planejamento</button>`:''}${isPrin()||isCtd()?`<button data-a="mdl"${['medl','medr','med','mednovo'].includes(S.view)?' aria-current="page"':''}>Medição${ctN(nM)}</button>`:''}${isPrin()?`<button data-a="idl"${S.view==='ind'?' aria-current="page"':''}>Indicadores</button>`:''}`:'';
+  const tp=$('#dtop'),mv=d&&(S.view==='list'||(isPrin()&&['cad','ctr','users','efcad','plan','osab'].includes(S.view))||(isCtd()&&S.view==='ordp')||((isPrin()||isCtd())&&['medl','medr'].includes(S.view))||(isPrin()&&S.view==='ind')),secP=['plan','osab'].includes(S.view),secM=['medl','medr'].includes(S.view),secI=S.view==='ind',cur=v=>v.includes(S.view)?' aria-current="page"':'';document.body.classList.toggle('dtp',mv);
   if(tp){tp.hidden=!mv;tp.innerHTML=mv?`<div class="dhead"><span class="logo"><img src="icon-192.png" alt="" width="36" height="36">${APPN}</span><span class="mut">${ME?`${isCtd()?logoTag(ME.ct,'plg2'):''}Usuário: <b>${esc(ME.nome)}</b> · ${meLine()}`:''}</span></div>
-  <div class="dtool">${secM?`<button class="dbtn" data-a="mdl"${cur(['medl'])}>Boletins${ctN(nM)}</button>${MREL.map(([k,l])=>`<button class="dbtn" data-a="mdr" data-v="${k}"${S.view==='medr'&&S.mr===k?' aria-current="page"':''}>${l}</button>`).join('')}${S.view==='medl'&&medNovoOk()?'<span class="sp"></span><button class="dbtn pri" data-a="mdnovo">+ Novo boletim</button>':''}`:secP?`<button class="dbtn" data-a="plmodo" data-v="sem"${S.view==='plan'&&S.pmode!=='gantt'?' aria-current="page"':''}>Semana</button><button class="dbtn" data-a="plmodo" data-v="gantt"${S.view==='plan'&&S.pmode==='gantt'?' aria-current="page"':''}>Gantt</button><button class="dbtn" data-a="plosab"${cur(['osab'])}>Ordens em aberto</button>`:`<button class="dbtn" data-a="home"${cur(['list'])}>RDOs${ctN(nR)}</button>${isCtd()?`<button class="dbtn" data-a="plordp"${cur(['ordp'])}>Ordens${ctN(ordsC().filter(o=>!encerr(o)).length)}</button>`:''}${isPrin()?`<button class="dbtn" data-a="cad"${cur(['cad','ctr','efcad'])}>Parceiras e contratos</button>`:''}${isAdm()?`<button class="dbtn" data-a="users"${cur(['users'])}>Usuários e acessos${ctN(nU)}</button>`:''}${S.view==='list'&&novoOk()?'<span class="sp"></span><button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}`}</div>`:''}
+  <div class="dtool">${secI?ITABS.map(([k,l])=>`<button class="dbtn" data-a="idtab" data-v="${k}"${S.it===k?' aria-current="page"':''}>${l}</button>`).join(''):secM?`<button class="dbtn" data-a="mdl"${cur(['medl'])}>Boletins${ctN(nM)}</button>${MREL.map(([k,l])=>`<button class="dbtn" data-a="mdr" data-v="${k}"${S.view==='medr'&&S.mr===k?' aria-current="page"':''}>${l}</button>`).join('')}${S.view==='medl'&&medNovoOk()?'<span class="sp"></span><button class="dbtn pri" data-a="mdnovo">+ Novo boletim</button>':''}`:secP?`<button class="dbtn" data-a="plmodo" data-v="sem"${S.view==='plan'&&S.pmode!=='gantt'?' aria-current="page"':''}>Semana</button><button class="dbtn" data-a="plmodo" data-v="gantt"${S.view==='plan'&&S.pmode==='gantt'?' aria-current="page"':''}>Gantt</button><button class="dbtn" data-a="plosab"${cur(['osab'])}>Ordens em aberto</button>`:`<button class="dbtn" data-a="home"${cur(['list'])}>RDOs${ctN(nR)}</button>${isCtd()?`<button class="dbtn" data-a="plordp"${cur(['ordp'])}>Ordens${ctN(ordsC().filter(o=>!encerr(o)).length)}</button>`:''}${isPrin()?`<button class="dbtn" data-a="cad"${cur(['cad','ctr','efcad'])}>Parceiras e contratos</button>`:''}${isAdm()?`<button class="dbtn" data-a="users"${cur(['users'])}>Usuários e acessos${ctN(nU)}</button>`:''}${S.view==='list'&&novoOk()?'<span class="sp"></span><button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}`}</div>`:''}
   const f=$('#dfoot');if(!f)return;if(!d){f.hidden=true;return}if(isCtd()&&(S.view==='ordp'||S.view==='ord')){const L=ordsC();f.innerHTML=`<span><b>${pl(L.filter(o=>!encerr(o)).length,'ordem em aberto','ordens em aberto')}</b> &nbsp;|&nbsp; ${L.filter(o=>o.sit==='concluida').length} concluídas &nbsp;|&nbsp; ${L.filter(atras).length} atrasadas</span><span>${esc(ctdaNome(ME.ct))}</span>`;f.hidden=false;return}
   if(S.view==='plan'||S.view==='ord'||S.view==='osab'){f.innerHTML=planFoot();f.hidden=false;return}
-  if(['medl','medr','med','mednovo'].includes(S.view)){f.innerHTML=medFoot();f.hidden=false;return}const o=S.view==='edit'?docs.get(S.cur):null,A=visRdos();
+  if(['medl','medr','med','mednovo'].includes(S.view)){f.innerHTML=medFoot();f.hidden=false;return}
+  if(S.view==='ind'){f.innerHTML=indFoot();f.hidden=false;return}const o=S.view==='edit'?docs.get(S.cur):null,A=visRdos();
   f.innerHTML=o?`<span><b>${esc(osT(o))}</b> &nbsp;|&nbsp; ${fdate(o.data)} &nbsp;|&nbsp; ${esc(ctdaNome(o.ct))} &nbsp;|&nbsp; ${ST[o.st]}</span><span>Banco da equipe</span>`
     :`<span><b>${pl(A.length,'RDO','RDOs')}</b> &nbsp;|&nbsp; ${A.filter(x=>x.st==='enviado').length} aguardando aprovação &nbsp;|&nbsp; ${A.filter(x=>x.st==='aprovado').length} aprovados</span><span>${esc(EMP.nome)}</span>`;f.hidden=false}
 
@@ -970,8 +986,8 @@ function pRows(ct,ed){const q=nrm(S.eq||''),P=pessoas(ct).filter(p=>!q||nrm([p.n
 const matTxt=p=>p.mat?`Matrícula ${esc(p.mat)}`:'<span class="semmat">sem matrícula</span>';
 function render(){render0();dChrome()}
 function render0(){const keep=S.menu&&S.outArm;PAD.on=false;$('#menu').hidden=true;S.menu=keep;drawMenu();if(AU.st!=='in'){AU.st==='out'?vLogin():AU.st==='pend'?vPend():vBoot();return}
-  if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr','plan','osab'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='ordp'&&!isCtd())S.view='list';if(['medl','medr','med','mednovo'].includes(S.view)&&!(isPrin()||isCtd()))S.view='list';if(S.view==='osab'&&!DESK())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
-  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad,plan:vPlan,ord:vOrd,osab:vOsab,ordp:vOrdP,assin:vAssin,medl:vMedL,medr:vMedR,med:vMed,mednovo:vMedNovo}[S.view]||vList)();drawMenu();saveNav()}
+  if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr','plan','osab'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='ordp'&&!isCtd())S.view='list';if(['medl','medr','med','mednovo'].includes(S.view)&&!(isPrin()||isCtd()))S.view='list';if(S.view==='ind'&&!(isPrin()&&DESK()))S.view='list';if(S.view==='osab'&&!DESK())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
+  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad,plan:vPlan,ord:vOrd,osab:vOsab,ordp:vOrdP,assin:vAssin,medl:vMedL,medr:vMedR,med:vMed,mednovo:vMedNovo,ind:vInd}[S.view]||vList)();drawMenu();saveNav()}
 function onRemote(){if(AU.st!=='in'||CAM.on)return;const ae=document.activeElement;
   if((PAD.on&&$('#sigcv'))||(ae&&ae.matches&&ae.matches('#main input:not([type=file]),#main textarea')&&S.view!=='list')){clearTimeout(S.remT);S.remT=setTimeout(onRemote,1500);return}
   if(S.view==='edit'&&!docs.has(S.cur))S.view='list';render()}
@@ -1644,6 +1660,109 @@ async function medPdf(m){const PW=841.89,PH=595.28,M=18,CW=PW-2*M,D=new PDF.Doc(
 async function baixarMedPdf(m,btn){await busy(btn,'Gerando o PDF…',async()=>{try{const u=await medPdf(m);
     await dl.save({filename:`Boletim de medição ${m.num} - ${fsafe(ctdaNome(m.ct))} - ${m.mes}${cabMed(m).num?' - '+fsafe(cabMed(m).num):''}.pdf`,data:new Blob([u],{type:'application/pdf'})});st('PDF salvo')}catch(e){st('Não deu para gerar o PDF')}})}
 
+/* ---------- indicadores (só a empresa principal): mês escolhido + tendência dos últimos 6 meses ----------
+   Usa os RDOs enviados (aguardando ou aprovados), o planejamento de ordens e os boletins de medição aprovados.
+   Gráficos em SVG feitos aqui mesmo (funcionam sem internet): barras, barras em par e linhas; a dica aparece ao passar o mouse. */
+const ITABS=[['rdo','RDOs'],['ef','Efetivo e HH'],['pl','Planejamento'],['med','Medição']];
+const mAdd=(m,k)=>{let y=+m.slice(0,4),mm=+m.slice(5)-1+k;y+=Math.floor(mm/12);mm=((mm%12)+12)%12;return y+'-'+String(mm+1).padStart(2,'0')};
+const mCurto=m=>`${MESES[+m.slice(5)-1].slice(0,3)}/${m.slice(2,4)}`;
+const ult6=m=>[...Array(6)].map((_,k)=>mAdd(m,k-5));
+const noMes=(d,m)=>!!d&&d.slice(0,7)===m;
+const pctTxt=v=>v==null||!isFinite(v)?'—':fmtN(v*100,0)+'%';
+const durTxt=h=>h==null?'—':h<48?fmtN(h,1)+' h':fmtN(h/24,1)+' dias';
+
+/* dados filtrados pela parceira escolhida */
+const iPct=()=>S.ipct&&docs.has(S.ipct)?S.ipct:'';
+const iRdos=()=>rdosAll().filter(r=>(r.st==='enviado'||r.st==='aprovado'||r.st==='devolvido')&&(!iPct()||r.ct===iPct()));
+const iCtrs=()=>[...docs.values()].filter(c=>c.kind==='ctr'&&(!iPct()||c.ct===iPct()));
+const iOrds=()=>ords().filter(o=>o.sit!=='cancelada'&&(!iPct()||o.pct===iPct()));
+const iMeds=()=>[...docs.values()].filter(m=>m.kind==='med'&&m.st==='aprovado'&&(!iPct()||m.ct===iPct()));
+const parcs=()=>ctdas().filter(k=>!iPct()||k.id===iPct());
+
+/* RDOs */
+const tAprov=r=>{if(r.st!=='aprovado'||!r.assP)return null;const H=r.hist.filter(h=>(h.t==='enviado'||h.t==='reenviado')&&h.em<=r.assP.em);const e=H.length?H[H.length-1].em:0;return e?(r.assP.em-e)/36e5:null};
+const dePrimeira=r=>r.st==='aprovado'&&!r.hist.some(h=>h.t==='devolvido');
+function diasSemRdo(m,R,ctrs){const hj=today(),a=mesIni(m),z=mesFim(m)<hj?mesFim(m):hj;if(a>z)return 0;let n=0;
+  for(const c of ctrs){if(c.encerrado)continue;const ini=c.ini&&c.ini>a?c.ini:a,fimC=c.prorrog||c.fim,fim=fimC&&fimC<z?fimC:z;if(!isDate(ini)||ini>fim)continue;
+    const D=new Set(R.filter(r=>r.ctr===c.id).map(r=>r.data));for(let d=ini;d<=fim;d=addD(d,1))if(!D.has(d))n++}return n}
+function kpiRdo(m,ct){const R=iRdos().filter(r=>noMes(r.data,m)&&(!ct||r.ct===ct)),Ap=R.filter(r=>r.st==='aprovado'),T=Ap.map(tAprov).filter(v=>v!=null);
+  return{n:R.length,ap:Ap.length,pri:Ap.filter(dePrimeira).length,dev:R.filter(r=>r.hist.some(h=>h.t==='devolvido')).length,agu:R.filter(r=>r.st==='enviado').length,t:T.length?T.reduce((s,v)=>s+v,0)/T.length:null,
+    sem:diasSemRdo(m,R,iCtrs().filter(c=>!ct||c.ct===ct))}}
+/* efetivo e HH */
+function kpiEf(m,ct){const R=iRdos().filter(r=>r.st!=='devolvido'&&noMes(r.data,m)&&(!ct||r.ct===ct));let hh=0,hhD=0,hhI=0,re=0,pr=0;const dias=new Set();
+  for(const r of R){const c=docs.get(r.ctr),h=horasRdo(r,c),e=efet(r);hhD+=e.dir*h;hhI+=e.ind*h;re+=e.dir+e.ind;pr+=e.pdir+e.pind;dias.add(r.data)}hh=hhD+hhI;
+  return{R,n:R.length,hh,hhD,hhI,dias:dias.size,re:dias.size?re/dias.size:0,pr:dias.size?pr/dias.size:0}}
+function serieDia(m){const R=iRdos().filter(r=>r.st!=='devolvido'&&noMes(r.data,m)),hj=today(),a=mesIni(m),z=mesFim(m)<hj?mesFim(m):mesFim(m),L=[],A=[],B=[];
+  for(let d=a;d<=z;d=addD(d,1)){const X=R.filter(r=>r.data===d);L.push(d);if(!X.length||d>hj){A.push(null);B.push(null);continue}let re=0,pr=0;for(const r of X){const e=efet(r);re+=e.dir+e.ind;pr+=e.pdir+e.pind}A.push(re);B.push(pr)}return{L,A,B}}
+/* planejamento */
+function kpiPl(m,ct){const O=iOrds().filter(o=>!ct||o.pct===ct),hj=today(),a=mesIni(m),z=mesFim(m)<hj?mesFim(m):hj;let prev=0,feito=0;
+  for(const o of O){if(!o.ini||!o.os)continue;const i=o.ini>a?o.ini:a,f=oFim(o)<z?oFim(o):z;if(i>f)continue;prev+=dias(i,f)+1;
+    const D=new Set(rdosAll().filter(r=>r.st!=='rascunho'&&osK(r.os)===osK(o.os)&&r.data>=i&&r.data<=f).map(r=>r.data));feito+=D.size}
+  return{ab:O.filter(o=>!encerr(o)).length,atr:O.filter(atras).length,conc:O.filter(o=>o.sit==='concluida'&&noMes(o.fim||o.ini,m)).length,plan:O.filter(o=>noMes(o.ini,m)).length,ade:prev?feito/prev:null,prazo:O.filter(o=>!encerr(o)).length?O.filter(o=>!encerr(o)&&!atras(o)).length/O.filter(o=>!encerr(o)).length:null}}
+/* medição */
+const valCtr=c=>(c.itens||[]).reduce((s,x)=>s+x.q*x.pu,0);
+function kpiMed(m,ct){const M=iMeds().filter(x=>!ct||x.ct===ct),C=iCtrs().filter(c=>!ct||c.ct===ct),mes=M.filter(x=>x.mes===m).reduce((s,x)=>s+boletim(x).tp,0),acu=M.filter(x=>x.mes<=m).reduce((s,x)=>s+boletim(x).tp,0),con=C.reduce((s,c)=>s+valCtr(c),0);
+  return{mes,acu,con,saldo:con-acu,pct:con?acu/con:null,agu:[...docs.values()].filter(x=>x.kind==='med'&&x.st==='enviado'&&(!iPct()||x.ct===iPct())&&(!ct||x.ct===ct)).length}}
+
+/* gráficos SVG */
+/* no celular o desenho é mais estreito, para o texto não ficar miúdo */
+const nice=v=>{if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
+const escala=raw=>{const st=nice(Math.max(1,raw)/4),mx=st*Math.max(1,Math.ceil(Math.max(1,raw)/st));return{st,mx,n:Math.round(mx/st)}};
+const barTop=(x,y,w,h,r)=>{r=Math.min(r,w/2,h);return h<=0?'':`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+function svgBar(lab,G,fmt,sel){/* G: [{nome,v:[...],cls}] — 1 ou 2 séries */const W=DESK()?640:360,H=DESK()?210:200,ml=62,mr=10,mt=14,mb=28,pw=W-ml-mr,ph=H-mt-mb,E=escala(Math.max(...G.flatMap(g=>g.v.map(v=>+v||0)))),mx=E.mx,n=lab.length,gw=pw/n,bw=Math.min(36,(gw*.62)/G.length);
+  let s=`<svg class="ich" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(G.map(g=>g.nome).join(' e '))} por mês">`;
+  for(let k=0;k<=E.n;k++){const y=mt+ph-ph*k/E.n;s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" class="igr"/><text x="${ml-6}" y="${y+3.5}" class="iax" text-anchor="end">${esc(fmt(E.st*k))}</text>`}
+  lab.forEach((l,i)=>{const x0=ml+gw*i+(gw-bw*G.length-(G.length-1)*2)/2;
+    G.forEach((g,j)=>{const v=+g.v[i]||0,h=ph*v/mx,x=x0+j*(bw+2),y=mt+ph-h;s+=`<path d="${barTop(x,y,bw,h,4)}" class="ibr ${g.cls}"/>`});
+    s+=`<rect x="${ml+gw*i}" y="${mt}" width="${gw}" height="${ph}" class="ihit"><title>${esc(mCurto(l))}: ${esc(G.map(g=>`${g.nome} ${fmt(g.v[i])}`).join(' · '))}</title></rect>`;
+    s+=`<text x="${ml+gw*i+gw/2}" y="${H-10}" class="iax${i===sel?' isel':''}" text-anchor="middle">${esc(mCurto(l))}</text>`;
+    if(i===sel)G.forEach((g,j)=>{const v=+g.v[i]||0,x=x0+j*(bw+2)+bw/2,y=mt+ph-ph*v/mx-5;s+=`<text x="${x}" y="${Math.max(10,y)}" class="ival" text-anchor="middle">${esc(fmt(v))}</text>`})});
+  return s+`<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" class="ibase"/></svg>`}
+function svgLinha(L,G,fmt){const W=DESK()?640:360,H=DESK()?210:200,ml=40,mr=10,mt=14,mb=28,pw=W-ml-mr,ph=H-mt-mb,E=escala(Math.max(...G.flatMap(g=>g.v.map(v=>+v||0)))),mx=E.mx,n=L.length,X=i=>ml+(n>1?pw*i/(n-1):pw/2),Y=v=>mt+ph-ph*v/mx;
+  let s=`<svg class="ich" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(G.map(g=>g.nome).join(' e '))} por dia">`;
+  for(let k=0;k<=E.n;k++){const y=mt+ph-ph*k/E.n;s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" class="igr"/><text x="${ml-6}" y="${y+3.5}" class="iax" text-anchor="end">${esc(fmt(E.st*k))}</text>`}
+  G.forEach(g=>{let d='',on=false;g.v.forEach((v,i)=>{if(v==null)return;d+=`${on?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`;on=true});s+=`<path d="${d}" class="iln ${g.cls}"/>`;
+    g.v.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" class="ipt ${g.cls}"/>`})});
+  L.forEach((d,i)=>{if(i%5===0||i===n-1)s+=`<text x="${X(i)}" y="${H-10}" class="iax" text-anchor="middle">${d.slice(8)}</text>`;
+    if(G.some(g=>g.v[i]!=null)){const w=n>1?pw/(n-1):pw;s+=`<rect x="${X(i)-w/2}" y="${mt}" width="${w}" height="${ph}" class="ihit"><title>${fdate(d)}: ${esc(G.map(g=>`${g.nome} ${g.v[i]==null?'—':fmt(g.v[i])}`).join(' · '))}</title></rect>`}});
+  return s+`<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" class="ibase"/></svg>`}
+const leg=G=>G.length>1?`<div class="ileg">${G.map(g=>`<span><i class="${g.cls}"></i>${esc(g.nome)}</span>`).join('')}</div>`:'';
+const tile=(l,v,sub)=>`<div class="rb"><span class="mut">${l}</span><span class="n">${v}</span>${sub?`<small class="mut">${sub}</small>`:''}</div>`;
+const card=(tit,sub,body)=>`<section class="xl icard"><h3>${tit}</h3>${sub?`<p class="mut isub">${sub}</p>`:''}${body}</section>`;
+const nI=v=>fmtN(v,0),nI1=v=>fmtN(v,1);
+
+/* tela */
+const iSeg=()=>`<div class="seg2 msegm" role="group" aria-label="Indicadores">${ITABS.map(([k,l])=>`<button type="button" data-a="idtab" data-v="${k}" aria-pressed="${S.it===k}">${l}</button>`).join('')}</div>`;
+function vInd(){if(!isPrin()){S.view='list';return vList()}S.it=ITABS.some(x=>x[0]===S.it)?S.it:'rdo';S.imes=mesOk(S.imes)?S.imes:today().slice(0,7);
+  const m=S.imes,M6=ult6(m),K=ctdas(),pc=iPct(),P=parcs();$('#ttl').textContent='Indicadores';$('#back').hidden=false;let body='';
+  if(S.it==='rdo'){const k=kpiRdo(m),T=M6.map(x=>kpiRdo(x)),G=[{nome:'Enviados',v:T.map(t=>t.n),cls:'s1'},{nome:'Aprovados de primeira',v:T.map(t=>t.pri),cls:'s2'}];
+    body=`<div class="sum itil">${tile('RDOs no mês',nI(k.n),`${k.agu} aguardando aprovação`)}${tile('Aprovados de primeira',pctTxt(k.ap?k.pri/k.ap:null),`${k.pri} de ${k.ap} aprovados`)}${tile('Devolvidos',nI(k.dev),'com pelo menos uma devolução')}${tile('Tempo médio de aprovação',durTxt(k.t),'do envio até a aprovação')}${tile('Dias sem RDO',nI(k.sem),'nos contratos ativos, até hoje')}</div>
+    ${card('RDOs por mês',`Últimos 6 meses, até ${mesNome(m)}.`,leg(G)+svgBar(M6,G,nI,5))}
+    ${card('Por parceira',`${mesNome(m)}.`,`<div class="dwrap"><table class="otab mtab"><thead><tr><th>Parceira</th><th class="nr">RDOs</th><th class="nr">Aprovados</th><th class="nr">De primeira</th><th class="nr">Devolvidos</th><th class="nr">Aguardando</th><th class="nr">Tempo de aprovação</th><th class="nr">Dias sem RDO</th></tr></thead><tbody>
+      ${P.map(p=>{const x=kpiRdo(m,p.id);return `<tr><td>${parcTag(p.id)}</td><td class="nr">${x.n}</td><td class="nr">${x.ap}</td><td class="nr">${pctTxt(x.ap?x.pri/x.ap:null)}</td><td class="nr">${x.dev}</td><td class="nr">${x.agu}</td><td class="nr">${durTxt(x.t)}</td><td class="nr">${x.sem}</td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Nenhuma parceira.</td></tr>'}</tbody></table></div>`)}`}
+  else if(S.it==='ef'){const k=kpiEf(m),T=M6.map(x=>kpiEf(x)),SD=serieDia(m),GD=[{nome:'Efetivo real',v:SD.A,cls:'s1'},{nome:'Efetivo previsto',v:SD.B,cls:'s2'}],GH=[{nome:'HH direto (MOD)',v:T.map(t=>t.hhD),cls:'s1'},{nome:'HH indireto (MOI)',v:T.map(t=>t.hhI),cls:'s2'}];
+    body=`<div class="sum itil">${tile('HH no mês',nI(k.hh),`${nI(k.hhD)} direto · ${nI(k.hhI)} indireto`)}${tile('Efetivo médio por dia',nI1(k.re),`previsto ${nI1(k.pr)}`)}${tile('Real x previsto',pctTxt(k.pr?k.re/k.pr:null),'efetivo real ÷ previsto')}${tile('Dias com RDO',nI(k.dias),`${k.n} RDOs`)}</div>
+    ${card('Efetivo por dia',`${mesNome(m)}: soma dos RDOs enviados de cada dia.`,leg(GD)+svgLinha(SD.L,GD,nI))}
+    ${card('HH por mês',`Últimos 6 meses. HH = pessoas × horas da jornada do RDO, menos o intervalo do contrato.`,leg(GH)+svgBar(M6,GH,nI,5))}
+    ${card('Por parceira',`${mesNome(m)}.`,`<div class="dwrap"><table class="otab mtab"><thead><tr><th>Parceira</th><th class="nr">RDOs</th><th class="nr">Efetivo médio/dia</th><th class="nr">Previsto/dia</th><th class="nr">HH direto</th><th class="nr">HH indireto</th><th class="nr">HH total</th></tr></thead><tbody>
+      ${P.map(p=>{const x=kpiEf(m,p.id);return `<tr><td>${parcTag(p.id)}</td><td class="nr">${x.n}</td><td class="nr">${nI1(x.re)}</td><td class="nr">${nI1(x.pr)}</td><td class="nr">${nI(x.hhD)}</td><td class="nr">${nI(x.hhI)}</td><td class="nr"><b>${nI(x.hh)}</b></td></tr>`}).join('')}</tbody></table></div>`)}`}
+  else if(S.it==='pl'){const k=kpiPl(m),T=M6.map(x=>kpiPl(x)),G=[{nome:'Planejadas (início no mês)',v:T.map(t=>t.plan),cls:'s1'},{nome:'Concluídas',v:T.map(t=>t.conc),cls:'s2'}];
+    body=`<div class="sum itil">${tile('OS em aberto',nI(k.ab),`${pctTxt(k.prazo)} no prazo`)}${tile('Atrasadas',nI(k.atr),'término previsto já passou')}${tile('Concluídas no mês',nI(k.conc),`${k.plan} com início no mês`)}${tile('Aderência',pctTxt(k.ade),'dias com RDO ÷ dias previstos')}</div>
+    ${card('Ordens por mês',`Últimos 6 meses, até ${mesNome(m)}.`,leg(G)+svgBar(M6,G,nI,5))}
+    ${card('Por parceira',`${mesNome(m)}. Aderência: dias com RDO da OS ÷ dias previstos da OS no mês.`,`<div class="dwrap"><table class="otab mtab"><thead><tr><th>Parceira</th><th class="nr">Em aberto</th><th class="nr">Atrasadas</th><th class="nr">No prazo</th><th class="nr">Concluídas no mês</th><th class="nr">Aderência</th></tr></thead><tbody>
+      ${P.map(p=>{const x=kpiPl(m,p.id);return `<tr><td>${parcTag(p.id)}</td><td class="nr">${x.ab}</td><td class="nr">${x.atr?`<b class="atrt">${x.atr}</b>`:0}</td><td class="nr">${pctTxt(x.prazo)}</td><td class="nr">${x.conc}</td><td class="nr">${pctTxt(x.ade)}</td></tr>`}).join('')}</tbody></table></div>`)}`}
+  else{const k=kpiMed(m),T=M6.map(x=>kpiMed(x)),G=[{nome:'Valor medido',v:T.map(t=>t.mes),cls:'s1'}],C=iCtrs().filter(c=>valCtr(c)>0||iMeds().some(x=>x.ctr===c.id));
+    body=`<div class="sum itil">${tile('Medido no mês',fmtR(k.mes),'boletins aprovados')}${tile('Acumulado',fmtR(k.acu),`${pctTxt(k.pct)} do contratado`)}${tile('Saldo dos contratos',fmtR(k.saldo),`contratado ${fmtR(k.con)}`)}${tile('Aguardando aprovação',nI(k.agu),'boletins enviados')}</div>
+    ${card('Valor medido por mês',`Últimos 6 meses, até ${mesNome(m)} (boletins aprovados).`,svgBar(M6,G,v=>fmtR(v).replace(/,\d\d$/,''),5))}
+    ${card('Por contrato',`Acumulado até ${mesNome(m)}.`,`<div class="dwrap"><table class="otab mtab"><thead><tr><th>Parceira</th><th>Contrato</th><th class="nr">Contratado</th><th class="nr">Medido no mês</th><th class="nr">Acumulado</th><th>Avanço financeiro</th><th class="nr">Saldo</th></tr></thead><tbody>
+      ${C.map(c=>{const M=iMeds().filter(x=>x.ctr===c.id),me=M.filter(x=>x.mes===m).reduce((s,x)=>s+boletim(x).tp,0),ac=M.filter(x=>x.mes<=m).reduce((s,x)=>s+boletim(x).tp,0),v=valCtr(c),p=v?Math.min(1,ac/v):0;
+        return `<tr><td>${parcTag(c.ct)}</td><td>${esc(c.num||'—')}</td><td class="nr">${fmtR(v)}</td><td class="nr">${fmtR(me)}</td><td class="nr">${fmtR(ac)}</td><td><span class="ibar" title="${pctTxt(v?ac/v:null)}"><i style="width:${(p*100).toFixed(1)}%"></i></span> ${pctTxt(v?ac/v:null)}</td><td class="nr">${fmtR(v-ac)}</td></tr>`}).join('')||'<tr><td colspan="7" class="mut">Nenhum contrato com planilha de preços ou boletim.</td></tr>'}</tbody></table></div>`)}`}
+  $('#main').innerHTML=`<h2 class="pgt">Indicadores</h2>${iSeg()}
+  <div class="ptool"><label class="pfl"><span>Mês</span><input type="month" data-if="imes" value="${m}"></label><label class="pfl"><span>Parceira</span><select data-if="ipct"><option value="">Todas</option>${K.map(x=>`<option value="${esc(x.id)}"${pc===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>${pc?`<span class="mrl">${parcTag(pc)}</span>`:''}</div>${body}`;hydrate($('#main'))}
+function indAct(a,t){if(a==='idl'){if(isPrin()&&DESK()){S.view='ind';render();scrollTo(0,0)}return true}if(a==='idtab'){if(isPrin()&&DESK()){S.it=t.dataset.v;S.view='ind';render()}return true}return false}
+function indChange(el){if(!el.dataset.if)return false;S[el.dataset.if]=el.value;vInd();return true}
+const indFoot=()=>`<span><b>Indicadores</b> &nbsp;|&nbsp; ${esc(mesNome(S.imes||today().slice(0,7)))} &nbsp;|&nbsp; ${iPct()?esc(ctdaNome(iPct())):'Todas as parceiras'}</span><span>${esc(EMP.nome)}</span>`;
+
 /* ---------- fotos ---------- */
 const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
 function enc(im,max,q){const W=im.naturalWidth||im.videoWidth||im.width,H=im.naturalHeight||im.videoHeight||im.height,r=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*r));c.height=Math.max(1,Math.round(H*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const o={data:c.toDataURL('image/jpeg',q),w:c.width,h:c.height};c.width=c.height=0;return o}
@@ -1804,6 +1923,7 @@ document.addEventListener('click',async e=>{
   if(S.menu&&t.closest('#mnu')&&a!=='sair'){S.menu=false;drawMenu()}
   if(a&&a.startsWith('pl')&&planAct(a,t))return;
   if(a&&a.startsWith('md')&&medAct(a,t))return;
+  if(a&&a.startsWith('id')&&indAct(a,t))return;
   if(t.dataset.atab){AU.tab=t.dataset.atab;AU.err='';AU.msg='';vLogin();return}
   if(t.dataset.atipo){AU.tipo=t.dataset.atipo;AU.err='';AU.msg='';vLogin();return}
   if(t.dataset.ua){userAct(t);return}
@@ -1890,7 +2010,7 @@ $('#main').addEventListener('input',e=>{const el=e.target,o=docs.get(S.cur);if(m
   if(el.dataset.pq!==undefined){const q=nrm(el.value);document.querySelectorAll('.pck').forEach(x=>{x.hidden=!!q&&!String(x.dataset.txt||'').includes(q)});return}
   if(el.dataset.eq!==undefined){S.eq=el.value;const l=$('#plist');if(l)l.innerHTML=pRows(isCtd()?ME.ct:S.efCt,isCtd());return}
   const cr=docs.get(el.dataset.pn||el.dataset.pf||el.dataset.pm||'');if(cr&&cr.kind==='cracha'&&isCtd()&&cr.ct===ME.ct){if(el.dataset.pn)cr.nome=el.value.slice(0,80);else if(el.dataset.pf)cr.f=el.value.slice(0,120);else cr.mat=el.value.slice(0,40);persistSoon(cr)}});
-document.addEventListener('change',e=>{const el=e.target,o=docs.get(S.cur);if(medChange(el,o))return;if(el.dataset.anx){anxAdd(el,o);return}if(el.dataset.ok){planChange(el,o);return}if(el.dataset.plf){S.pf=S.pf||{ct:'',sit:'ativas'};S.pf[el.dataset.plf]=el.value;vPlan();return}
+document.addEventListener('change',e=>{const el=e.target,o=docs.get(S.cur);if(indChange(el))return;if(medChange(el,o))return;if(el.dataset.anx){anxAdd(el,o);return}if(el.dataset.ok){planChange(el,o);return}if(el.dataset.plf){S.pf=S.pf||{ct:'',sit:'ativas'};S.pf[el.dataset.plf]=el.value;vPlan();return}
   if(el.type==='file'&&el.dataset.up){const files=[...el.files],kind=el.dataset.up;el.value='';if(files.length)addFiles(kind,files);return}
   if(el.dataset.usel){S.usel[el.dataset.usel]=el.value;return}
   if(el.dataset.pl){const c=docs.get(el.dataset.pl);if(c&&c.kind==='cracha'&&isCtd()&&c.ct===ME.ct){c.lista=el.value==='moi'?'moi':'mod';persist(c)}return}
