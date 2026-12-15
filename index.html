@@ -10,6 +10,7 @@
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -366,6 +367,16 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .osc{margin:14px 0 2px;font-size:15px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.osc small{color:var(--mut);font-weight:500;font-size:13px}
 @media (min-width:1024px){.dtp .pmodo{display:none}}
 
+/* anexos da ordem (APR e PDF da OS) */
+.anxg{margin:4px 0 12px}.anxh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.anxr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;background:var(--pan);border-radius:8px;padding:6px 8px;margin:4px 0}
+.anxr small{grid-column:1;color:var(--mut);font-size:12px;padding-left:28px}.anxr .anxx{grid-row:1/3;grid-column:2}
+.anxb{display:flex;align-items:center;gap:8px;min-width:0;background:none;border:0;padding:2px 0;font:inherit;font-weight:700;color:var(--hi);cursor:pointer;text-align:left}
+.anxb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}.anxb svg{flex:none}
+.anxx{min-width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;padding:0 10px;font:inherit;font-size:13px}
+.anxv{margin:2px 0 4px;font-size:14px}.ok1{color:#1e7b34;font-weight:700}
+@media(min-width:761px){.otab.otc th:nth-child(7){width:190px}.otab.otc th:nth-child(8){width:130px}}
+
 </style>
 </head>
 <body>
@@ -387,6 +398,8 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const okImg=f=>typeof f==='string'&&f.length<420000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(f);
+/* pedaço de arquivo anexado (APR, PDF da OS): base64 puro, até CHK caracteres */
+const CHK=600000,okChunk=f=>typeof f==='string'&&f.length>0&&f.length<=CHK&&/^[A-Za-z0-9+/]+=*$/.test(f),okData=f=>okImg(f)||okChunk(f);
 const okId=s=>typeof s==='string'&&/^[\w-]{3,40}$/.test(s);
 const today=()=>{const t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)};
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
@@ -494,6 +507,7 @@ function mkFb(cfg){let F=null,auth=null,db=null,uid=null,myCt='',prin=true;const
     delUser:id=>T(()=>F.deleteDoc(F.doc(db,C('users'),id))),
     getEmp:()=>T(async()=>{const s=await F.getDoc(F.doc(db,C('config'),'empresa'));return s.exists()?s.data():null}),
     putEmp:o=>T(()=>F.setDoc(F.doc(db,C('config'),'empresa'),{nome:o.nome,rodape:o.rodape})),
+    ordsCt:()=>T(async()=>{if(prin||!myCt)return[];const s=await F.getDocs(F.query(F.collection(db,C('docs')),F.where('ct','==',myCt),F.where('kind','==','ord')));return s.docs.filter(x=>!x.data().del).map(x=>x.id)}),
     getOne:id=>T(async()=>{const s=await F.getDoc(F.doc(db,C('docs'),id));return s.exists()?rd(s):null}),
     pull:c=>T(async()=>{const out=[];let mx=+c||0,last=null;
       for(let g=0;g<60;g++){const s=await F.getDocs(F.query(F.collection(db,C('docs')),...pq(c),...(last?[F.startAfter(last)]:[]),F.limit(300)));
@@ -519,7 +533,7 @@ function later(ms){clearTimeout(ft);ft=setTimeout(flush,ms);if(!flushing)updSt()
 const tags=o=>({kind:o.kind,ct:o.ct||'',st:o.kind==='rdo'?o.st:''});
 function persist(o){o.updated=Date.now();if(ME){const w={uid:ME.uid,nome:ME.nome};if(!o.cri)o.cri=w;o.alt=w}docs.set(o.id,o);IDB.put('docs',o.id,o);if(!idbOK)saveLS();mark(o.id,'d');later(800)}
 function rmDoc(o){docs.delete(o.id);IDB.del('docs',o.id);if(!idbOK)saveLS();mark(o.id,'x',tags(o));later(500)}
-const fotosOf=o=>o?o.kind==='rdo'?o.fotos:o.kind==='ctda'&&o.logo?[o.logo]:[]:[];
+const fotosOf=o=>o?o.kind==='rdo'?o.fotos:o.kind==='ctda'&&o.logo?[o.logo]:o.kind==='anx'?[...Array(o.n||1)].map((_,k)=>({id:o.id+'-'+k})):[]:[];
 /* o banco recusou a gravação de um registro (por exemplo: o RDO já tinha sido aprovado em outro aparelho): volta para a versão do banco */
 async function rejected(id){dirty.delete(id);saveMeta();let r=null;try{r=await B.getOne(id)}catch(e){}
   if(r&&!r.del){let o=null;try{o=norm(Object.assign(JSON.parse(r.j),{id}))}catch(e){}if(o){docs.set(id,o);IDB.put('docs',id,o)}}
@@ -581,7 +595,7 @@ async function setMe(p){if(!p)return;let old=ME;if(!old)try{old=await IDB.get('m
   if(ok){const was=AU.st;AU.st='in';if(!entered)enter();else if(was!=='in')render();else if(S.view==='list')vList()}
   else{stopSync();AU.st='pend';entered=false;render()}}
 async function loadEmp(){if(!B)return;try{const e=await B.getEmp();if(e&&e.nome){EMP={nome:String(e.nome).slice(0,80),rodape:typeof e.rodape==='string'?e.rodape.slice(0,300):RODAPE0};IDB.put('meta','emp',EMP);if(AU.st==='in')render()}}catch(e){}}
-async function enter(){entered=true;AU.err='';AU.busy=false;const e=await IDB.get('meta','emp');if(e&&e.nome)EMP=e;render();await restoreUI();if(AU.st!=='in')return;startSync();loadEmp();if(isAdm())loadUsers()}
+async function enter(){entered=true;AU.err='';AU.busy=false;const e=await IDB.get('meta','emp');if(e&&e.nome)EMP=e;render();await restoreUI();if(AU.st!=='in')return;startSync();loadEmp();if(isAdm())loadUsers();if(isPrin())setTimeout(()=>{if(AU.st==='in'&&synced0)ordMigra();else setTimeout(()=>{if(AU.st==='in')ordMigra()},15000)},4000)}
 async function boot(){
   try{B=MODE==='firebase'?mkFb(CONF.firebase):null}catch(e){B=null}
   if(!B){AU.st='out';AU.err='O app ainda não está ligado ao banco (config.js).';render();return}
@@ -659,6 +673,7 @@ function norm(o){if(!o||typeof o!=='object'||!okId(o.id))return null;const b={id
       st:ST[o.st]?o.st:'rascunho',cab:cabN(o.cab),lidos:(Array.isArray(o.lidos)?o.lidos:[]).filter(x=>x&&typeof x==='object'&&x.f).map(x=>({k:str(x.k,120),nome:str(x.nome,80),mat:str(x.mat,40),f:str(x.f,120),lista:x.lista==='moi'?'moi':'mod',em:+x.em||0})).slice(0,500),assC:ass(o.assC),assP:ass(o.assP),hist:(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&HT[h.t]).map(h=>({t:h.t,por:str(h.por,80),em:+h.em||0,txt:str(h.txt,4000)})).slice(-60)}))}
   if(o.kind==='cracha')return Object.assign(b,{kind:'cracha',ct:str(o.ct,40),sn:str(o.sn,80).toLowerCase(),nome:str(o.nome,80),f:str(o.f,120),lista:o.lista==='moi'?'moi':'mod',mat:str(o.mat,40),ativo:o.ativo!==false});
   if(o.kind==='ord')return normOrd(o,b);
+  if(o.kind==='anx')return normAnx(o,b);
   return null}
 /* cadastro do efetivo da parceira: uma pessoa por registro (kind 'cracha': nome, função, MOD/MOI, matrícula e, se tiver, o nº do crachá NFC) */
 const pessoas=ct=>[...docs.values()].filter(o=>o.kind==='cracha'&&o.ct===ct).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
@@ -728,7 +743,7 @@ function vPend(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');const 
   clearTimeout(pendT);pendT=setTimeout(()=>{if(AU.st==='pend'&&!document.hidden)recheck()},20000)}
 function vBoot(){$('#ttl').textContent=APPN;$('#back').hidden=true;st('');$('#main').innerHTML='<div class="empty"><p><b>Abrindo…</b></p></div>'}
 const meLine=()=>ME?ME.tipo==='contratada'?`${esc(ME.email)} · ${esc(ctdaNome(ME.ct))}`:`Matrícula ${esc(ME.mat)}${isAdm()?' · administrador':''}`:'';
-const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isPrin()?'<button data-a="plan">Planejamento</button>':''}${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Parceiras e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${temaHTML()}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
+const menuHTML=()=>`${ME?`<div class="mh">${IC.user}<span><b>${esc(ME.nome)}</b><small>${meLine()}</small></span></div>`:''}<button data-a="home">RDOs</button>${isPrin()?'<button data-a="plan">Planejamento</button>':''}${isCtd()?'<button data-a="plordp">Ordens</button>':''}${isCtd()?`<button data-a="efcad">Cadastro do efetivo${ativos(ME.ct).length?`<span class="ct">${ativos(ME.ct).length}</span>`:''}</button>`:''}${isPrin()?'<button data-a="cad">Parceiras e contratos</button>':''}${isAdm()?`<button data-a="users">Usuários e acessos${pendN()?`<span class="ct">${pendN()}</span>`:''}</button>`:''}${isAdm()&&dl?'<button data-a="exp">Backup completo (com fotos)</button><button data-a="imp">Restaurar backup</button>':''}${temaHTML()}${ME?`<button data-a="sair" class="${S.outArm?'del':''}">${S.outArm?'Sair mesmo assim':'Sair'}</button>${S.outArm?`<p class="aerr">${pl(dirty.size,'alteração ainda não foi enviada','alterações ainda não foram enviadas')} ao banco. Se sair agora, ela${dirty.size>1?'s':''} se perde${dirty.size>1?'m':''}. Conecte-se à internet e espere aparecer “Sincronizado”.</p>`:''}`:''}`;
 function drawMenu(){const m=$('#mnu'),b=$('#menu');if(!m||!b)return;const on=!!S.menu&&!b.hidden;b.setAttribute('aria-expanded',String(on));if(!on){m.hidden=true;m.innerHTML='';return}m.innerHTML=menuHTML();m.hidden=false}
 const bg=f=>!f?'':f.t?`style="background-image:url('${f.t}')"`:`data-fid="${esc(f.id)}"`;
 const kcard=(at,id,t,sub,f,R)=>`<button class="kc" ${at}="${esc(id)}"><span class="kh"><span class="kt"><b>${t}</b><small>${sub}</small></span><span class="kth" ${bg(f)}>${f?'':'sem foto'}</span></span><span class="kr">${R.map(([k,v])=>`<span>${k}:</span><span>${v}</span>`).join('')}</span></button>`;
@@ -775,11 +790,12 @@ function vListD(){
   drawMenu()}
 function dChrome(){const d=DESK()&&AU.st==='in';document.body.classList.toggle('dk',d&&S.view==='list');document.body.classList.toggle('dkw',d&&S.view!=='list');
   const nv=$('#dnav'),ctN=n=>n?`<span class="ct" title="aguardando">${n}</span>`:'',nR=d?visRdos().filter(o=>o.st===(isPrin()?'enviado':'devolvido')).length:0,nU=d&&isAdm()?(UL||[]).filter(u=>u.status==='pendente'||isReq(u)).length:0;
-  if(nv)nv.innerHTML=d?`<button data-a="home"${['list','edit','novo','cad','ctr','users','efcad'].includes(S.view)?' aria-current="page"':''}>RDOs${ctN(nR)}</button>${isPrin()?`<button data-a="plan"${['plan','ord','osab'].includes(S.view)?' aria-current="page"':''}>Planejamento</button>`:''}`:'';
-  const tp=$('#dtop'),mv=d&&(S.view==='list'||(isPrin()&&['cad','ctr','users','efcad','plan','osab'].includes(S.view))),secP=['plan','osab'].includes(S.view),cur=v=>v.includes(S.view)?' aria-current="page"':'';document.body.classList.toggle('dtp',mv);
+  if(nv)nv.innerHTML=d?`<button data-a="home"${['list','edit','novo','cad','ctr','users','efcad','ordp'].includes(S.view)||(S.view==='ord'&&isCtd())?' aria-current="page"':''}>RDOs${ctN(nR)}</button>${isPrin()?`<button data-a="plan"${['plan','ord','osab'].includes(S.view)?' aria-current="page"':''}>Planejamento</button>`:''}`:'';
+  const tp=$('#dtop'),mv=d&&(S.view==='list'||(isPrin()&&['cad','ctr','users','efcad','plan','osab'].includes(S.view))||(isCtd()&&S.view==='ordp')),secP=['plan','osab'].includes(S.view),cur=v=>v.includes(S.view)?' aria-current="page"':'';document.body.classList.toggle('dtp',mv);
   if(tp){tp.hidden=!mv;tp.innerHTML=mv?`<div class="dhead"><span class="logo"><img src="icon-192.png" alt="" width="36" height="36">${APPN}</span><span class="mut">${ME?`Usuário: <b>${esc(ME.nome)}</b> · ${meLine()}`:''}</span></div>
-  <div class="dtool">${secP?`<button class="dbtn" data-a="plmodo" data-v="sem"${S.view==='plan'&&S.pmode!=='gantt'?' aria-current="page"':''}>Semana</button><button class="dbtn" data-a="plmodo" data-v="gantt"${S.view==='plan'&&S.pmode==='gantt'?' aria-current="page"':''}>Gantt</button><button class="dbtn" data-a="plosab"${cur(['osab'])}>Ordens em aberto</button>`:`<button class="dbtn" data-a="home"${cur(['list'])}>RDOs${ctN(nR)}</button>${isPrin()?`<button class="dbtn" data-a="cad"${cur(['cad','ctr','efcad'])}>Parceiras e contratos</button>`:''}${isAdm()?`<button class="dbtn" data-a="users"${cur(['users'])}>Usuários e acessos${ctN(nU)}</button>`:''}${S.view==='list'&&novoOk()?'<span class="sp"></span><button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}`}</div>`:''}
-  const f=$('#dfoot');if(!f)return;if(!d){f.hidden=true;return}if(S.view==='plan'||S.view==='ord'||S.view==='osab'){f.innerHTML=planFoot();f.hidden=false;return}const o=S.view==='edit'?docs.get(S.cur):null,A=visRdos();
+  <div class="dtool">${secP?`<button class="dbtn" data-a="plmodo" data-v="sem"${S.view==='plan'&&S.pmode!=='gantt'?' aria-current="page"':''}>Semana</button><button class="dbtn" data-a="plmodo" data-v="gantt"${S.view==='plan'&&S.pmode==='gantt'?' aria-current="page"':''}>Gantt</button><button class="dbtn" data-a="plosab"${cur(['osab'])}>Ordens em aberto</button>`:`<button class="dbtn" data-a="home"${cur(['list'])}>RDOs${ctN(nR)}</button>${isCtd()?`<button class="dbtn" data-a="plordp"${cur(['ordp'])}>Ordens${ctN(ordsC().filter(o=>!encerr(o)).length)}</button>`:''}${isPrin()?`<button class="dbtn" data-a="cad"${cur(['cad','ctr','efcad'])}>Parceiras e contratos</button>`:''}${isAdm()?`<button class="dbtn" data-a="users"${cur(['users'])}>Usuários e acessos${ctN(nU)}</button>`:''}${S.view==='list'&&novoOk()?'<span class="sp"></span><button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}`}</div>`:''}
+  const f=$('#dfoot');if(!f)return;if(!d){f.hidden=true;return}if(isCtd()&&(S.view==='ordp'||S.view==='ord')){const L=ordsC();f.innerHTML=`<span><b>${pl(L.filter(o=>!encerr(o)).length,'ordem em aberto','ordens em aberto')}</b> &nbsp;|&nbsp; ${L.filter(o=>o.sit==='concluida').length} concluídas &nbsp;|&nbsp; ${L.filter(atras).length} atrasadas</span><span>${esc(ctdaNome(ME.ct))}</span>`;f.hidden=false;return}
+  if(S.view==='plan'||S.view==='ord'||S.view==='osab'){f.innerHTML=planFoot();f.hidden=false;return}const o=S.view==='edit'?docs.get(S.cur):null,A=visRdos();
   f.innerHTML=o?`<span><b>${esc(osT(o))}</b> &nbsp;|&nbsp; ${fdate(o.data)} &nbsp;|&nbsp; ${esc(ctdaNome(o.ct))} &nbsp;|&nbsp; ${ST[o.st]}</span><span>Banco da equipe</span>`
     :`<span><b>${pl(A.length,'RDO','RDOs')}</b> &nbsp;|&nbsp; ${A.filter(x=>x.st==='enviado').length} aguardando aprovação &nbsp;|&nbsp; ${A.filter(x=>x.st==='aprovado').length} aprovados</span><span>${esc(EMP.nome)}</span>`;f.hidden=false}
 
@@ -805,13 +821,14 @@ function tDia(o){const c=cabOf(o),p=prazo(o),d=dis(o),w=semana(o.data);
   $('#tb').innerHTML=`${stBan(o)}<div class="dcols"><fieldset><legend>Contrato</legend><div class="kr ctrc">${cv('Parceira',c.ctda)}${cv('Contrato/Pedido',c.num)}${cv('Serviço',c.servico)}${cv('Cliente',c.cliente)}${cv('Área',c.area)}${cv('Etapa',c.etapa)}
     ${cv('Horário',c.hIni&&c.hFim?`${c.hIni} às ${c.hFim}`:'')}${cv('Intervalo',c.iIni&&c.iFim?`${c.iIni} às ${c.iFim} (${interv(c.iIni,c.iFim)})`:'')}${cv('Vigência',c.ini||c.fim?`${fdate(c.ini)||'?'} a ${fdate(c.fim)||'?'}`:'')}${c.prorrog?cv('Prorrogação',fdate(c.prorrog)):''}</div>
     ${o.cab?'<p class="note">Dados do contrato registrados no envio do RDO.</p>':''}</fieldset>
-  <fieldset><legend>Dia</legend><div class="grid"><label class="f"><span>Nº da OS</span><input data-k="os" inputmode="numeric" maxlength="30" autocomplete="off" value="${esc(o.os)}" placeholder="Ordem de serviço"${d}>${d?'':'<small>O próximo RDO já vem com esta OS.</small>'}</label>
+  <fieldset><legend>Dia</legend><div class="grid"><label class="f"><span>Nº da OS</span><input data-k="os" inputmode="numeric" maxlength="30" autocomplete="off" value="${esc(o.os)}" placeholder="Ordem de serviço"${d}${osSug(o)?' list="osl"':''}>${osSug(o)}${d?'':'<small>O próximo RDO já vem com esta OS.</small>'}</label>
     <label class="f"><span>Data</span><input type="date" data-k="data" value="${esc(o.data)}"${d}></label></div>
    <div class="grid hh"><label class="f"><span>Início da jornada</span><input type="time" data-k="jIni" value="${esc(o.jIni)}"${d}></label><label class="f"><span>Término da jornada</span><input type="time" data-k="jFim" value="${esc(o.jFim)}"${d}></label></div>
    <p class="note" id="jdur">${jdur(o)}</p>
    <div class="sum dias"><div class="rb"><span class="mut">Dia da semana</span><span class="n">${w<0?'—':SEM[w]}</span></div><div class="rb"><span class="mut">Dias decorridos</span><span class="n">${p.dec===''?'—':p.dec}</span></div>
     <div class="rb"><span class="mut">Dias restantes</span><span class="n">${p.rest===''?'—':p.rest}</span></div><div class="rb"><span class="mut">Dias de atraso</span><span class="n">${p.atr||'—'}</span></div></div></fieldset>
   <fieldset><legend>Condições do tempo</legend>${PER.map(([k,l])=>`<div class="tmp"><span>${l}</span><div class="seg2" role="group" aria-label="${l}">${TEMPO.map(([v,t])=>`<button type="button" data-tempo="${k}" data-v="${v}" aria-pressed="${o.tempo[k]===v}"${d}>${t}</button>`).join('')}</div></div>`).join('')}</fieldset></div>`}
+const osSug=o=>{if(!canEdit(o))return '';const L=ords().filter(x=>x.ct===o.ct&&x.os&&!encerr(x));return L.length?`<datalist id="osl">${L.map(x=>`<option value="${esc(x.os)}">${esc(x.desc.slice(0,70))}</option>`).join('')}</datalist>`:''};
 const jdur=o=>o.jIni&&o.jFim?`Jornada de ${interv(o.jIni,o.jFim)} (${o.jIni} às ${o.jFim}).`:!o.jIni&&!o.jFim&&o.turno?`Turno: ${esc(o.turno)}`:'Marque o início e o término da jornada.';
 const semana=d=>isDate(d)?new Date(d+'T12:00:00Z').getUTCDay():-1;
 function efTot(o){const e=efet(o);return `<div class="sum efs" id="efs"><div class="rb"><span class="mut">Direto (MOD)</span><span class="n">${e.dir}</span><small class="mut">previsto ${e.pdir}</small></div><div class="rb"><span class="mut">Indireto (MOI)</span><span class="n">${e.ind}</span><small class="mut">previsto ${e.pind}</small></div>
@@ -913,8 +930,8 @@ function pRows(ct,ed){const q=nrm(S.eq||''),P=pessoas(ct).filter(p=>!q||nrm([p.n
 const matTxt=p=>p.mat?`Matrícula ${esc(p.mat)}`:'<span class="semmat">sem matrícula</span>';
 function render(){render0();dChrome()}
 function render0(){const keep=S.menu&&S.outArm;$('#menu').hidden=true;S.menu=keep;drawMenu();if(AU.st!=='in'){AU.st==='out'?vLogin():AU.st==='pend'?vPend():vBoot();return}
-  if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr','plan','ord','osab'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='osab'&&!DESK())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
-  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad,plan:vPlan,ord:vOrd,osab:vOsab}[S.view]||vList)();drawMenu();saveNav()}
+  if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr','plan','osab'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='ordp'&&!isCtd())S.view='list';if(S.view==='osab'&&!DESK())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
+  $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad,plan:vPlan,ord:vOrd,osab:vOsab,ordp:vOrdP}[S.view]||vList)();drawMenu();saveNav()}
 function onRemote(){if(AU.st!=='in'||CAM.on)return;const ae=document.activeElement;
   if(ae&&ae.matches&&ae.matches('#main input:not([type=file]),#main textarea')&&S.view!=='list'){clearTimeout(S.remT);S.remT=setTimeout(onRemote,1500);return}
   if(S.view==='edit'&&!docs.has(S.cur))S.view='list';render()}
@@ -1036,16 +1053,20 @@ async function baixarPdf(o,btn){await busy(btn,'Gerando o PDF…',async()=>{try{
     await dl.save({filename:`RDO ${o.os?'OS '+fsafe(o.os):o.num||''} - ${fdate(o.data).replace(/\//g,'-')}${c.num?' - '+fsafe(c.num):''}.pdf`,data:new Blob([u],{type:'application/pdf'})});st('PDF salvo')}
   catch(e){console.warn(e);st('Não foi possível gerar o PDF')}})}
 
-/* ---------- planejamento de ordens (só a empresa principal) ----------
-   Cada ordem é um registro kind 'ord' em rdo_docs, gravado com ct '' para que as parceiras não o recebam.
-   A parceira executante fica em pct. O realizado vem dos RDOs enviados com o mesmo Nº da OS. */
+/* ---------- planejamento de ordens ----------
+   Cada ordem é um registro kind 'ord' em rdo_docs. A parceira executante fica em pct e também em ct:
+   o banco entrega a ordem só à parceira dela (e à empresa principal); a parceira vê as ordens planejadas até concluídas.
+   Anexos (APR e PDF da OS): registro kind 'anx' com o arquivo em pedaços em rdo_fotos (id-0, id-1…).
+   O realizado vem dos RDOs enviados com o mesmo Nº da OS. */
 const SIT=[['planejada','Planejada'],['liberada','Liberada'],['execucao','Em execução'],['concluida','Concluída'],['cancelada','Cancelada']],SITN=Object.fromEntries(SIT);
 const PRIO=[['alta','Alta'],['media','Média'],['baixa','Baixa']],PRION=Object.fromEntries(PRIO);
 const SITF=[['ativas','Ativas'],['todas','Todas'],...SIT];
 const DSEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],GD=42;
 const qtd=v=>Math.max(0,Math.min(9999,Math.round(+v)||0));
-function normOrd(o,b){return Object.assign(b,{kind:'ord',ct:'',os:str(o.os,30).trim(),desc:str(o.desc,2000),area:str(o.area,120),pct:str(o.pct,40),ctr:str(o.ctr,40),
-  ini:dt(o.ini),fim:dt(o.fim),sit:SITN[o.sit]?o.sit:'planejada',prio:PRION[o.prio]?o.prio:'media',mod:qtd(o.mod),moi:qtd(o.moi)})}
+function normOrd(o,b){return Object.assign(b,{kind:'ord',ct:str(o.pct,40),os:str(o.os,30).trim(),desc:str(o.desc,2000),area:str(o.area,120),pct:str(o.pct,40),ctr:str(o.ctr,40),
+  ini:dt(o.ini),fim:dt(o.fim),sit:SITN[o.sit]?o.sit:'planejada',prio:PRION[o.prio]?o.prio:'media',mod:qtd(o.mod),moi:qtd(o.moi),cv:o.cv===1?1:0})}
+/* ordens gravadas antes de irem para as parceiras (ct vazio no banco): a empresa principal regrava uma vez */
+let migOk=false;function ordMigra(){if(migOk||!isPrin())return;migOk=true;for(const o of ords())if(o.cv!==1){o.cv=1;o.ct=o.pct;persist(o)}}
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const segOf=s=>{const w=new Date(s+'T12:00:00Z').getUTCDay();return addD(s,-((w+6)%7))};
 const dsem=s=>DSEM[new Date(s+'T12:00:00Z').getUTCDay()];
@@ -1060,9 +1081,16 @@ function realiz(o,M){const R=(M||rdoMap()).get(osK(o.os))||[],E=R.map(r=>{const 
   return{R,n:R.length,apr:R.filter(r=>r.st==='aprovado').length,ult:R.reduce((m,r)=>r.data>m?r.data:m,''),med:E.length?Math.round(E.reduce((a,b)=>a+b,0)/E.length):0,dias:new Set(R.map(r=>r.data))}}
 const filtOrd=()=>{const f=S.pf;return ords().filter(o=>(!f.ct||o.pct===f.ct)&&(f.sit==='todas'||(f.sit==='ativas'?!encerr(o):o.sit===f.sit)))};
 const parcN=o=>o.pct?ctdaNome(o.pct):'Sem parceira';
+const ANXT=[['apr','APR'],['os','PDF da OS']],ANXMAX=10*1024*1024;
+function normAnx(o,b){return Object.assign(b,{kind:'anx',ct:str(o.ct,40),ord:str(o.ord,40),tipo:o.tipo==='os'?'os':'apr',nome:str(o.nome,160)||'arquivo',mime:str(o.mime,80),tam:Math.max(0,+o.tam||0),n:Math.max(1,Math.min(40,Math.round(+o.n)||1)),
+  por:o.por&&o.por.nome?{uid:str(o.por.uid,60),nome:str(o.por.nome,80)}:null,em:+o.em||0})}
+const anxOf=id=>[...docs.values()].filter(a=>a.kind==='anx'&&a.ord===id).sort((x,y)=>x.em-y.em);
+const ordsC=()=>ords().filter(o=>isCtd()&&o.ct===ME.ct&&o.sit!=='cancelada');
+const podeVerOrd=o=>!!o&&o.kind==='ord'&&(isPrin()||(isCtd()&&o.ct===ME.ct&&o.sit!=='cancelada'));
+const ktam=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 
 /* tela do planejamento: semana ou Gantt */
-function vPlan(){if(!isPrin()){S.view='list';return vList()}
+function vPlan(){if(!isPrin()){S.view='list';return vList()}ordMigra();
   $('#ttl').textContent='Planejamento';$('#back').hidden=false;
   S.pmode=S.pmode==='gantt'?'gantt':'sem';S.pw=isDate(S.pw)?S.pw:segOf(today());S.pf=S.pf||{ct:'',sit:'ativas'};
   const L=filtOrd(),M=rdoMap(),K=ctdas(),g0=S.pmode==='gantt'?addD(S.pw,-7):S.pw,fim=addD(g0,(S.pmode==='sem'?7:GD)-1);
@@ -1099,7 +1127,7 @@ function gantt(L,M){const g0=addD(S.pw,-7),D=[...Array(GD)].map((_,k)=>addD(g0,k
 function semData(L,M){const Z=L.filter(o=>!o.ini);return Z.length?`<h3>Sem data prevista <span class="ct">${Z.length}</span></h3><div class="ocs">${Z.map(o=>ocard(o,'',M)).join('')}</div>`:''}
 
 /* ficha da ordem */
-function vOrd(){const o=docs.get(S.cur);if(!o||o.kind!=='ord'||!isPrin()){S.view='plan';return vPlan()}
+function vOrd(){const o=docs.get(S.cur);if(!podeVerOrd(o)){S.view=isPrin()?'plan':'list';return isPrin()?vPlan():vList()}if(!isPrin())return vOrdC(o);
   $('#ttl').textContent=o.os?`OS nº ${o.os}`:'Nova ordem';$('#back').hidden=false;
   const K=ctdas(),C=o.pct?ctrsOf(o.pct).filter(c=>!c.encerrado||c.id===o.ctr):[],R=realiz(o),dup=dupOS(o),tot=o.mod+o.moi;
   $('#main').innerHTML=`<h2>${o.os?'Ordem '+esc(o.os):'Nova ordem'}</h2><p class="mut">${SITN[o.sit]} · prioridade ${PRION[o.prio].toLowerCase()}${atras(o)?' · <b class="atrt">atrasada</b>':''} · só a ${esc(EMP.nome)} vê o planejamento</p>
@@ -1115,7 +1143,7 @@ function vOrd(){const o=docs.get(S.cur);if(!o||o.kind!=='ord'||!isPrin()){S.view
     <div class="f" style="margin-top:10px"><span>Prioridade</span><div class="seg2" role="group" aria-label="Prioridade">${PRIO.map(([v,l])=>`<button type="button" data-a="plprio" data-v="${v}" aria-pressed="${o.prio===v}">${l}</button>`).join('')}</div></div>
     <div class="grid hh"><label class="f"><span>Efetivo previsto: direto (MOD)</span><input type="number" inputmode="numeric" min="0" data-ok="mod" value="${o.mod||''}" placeholder="0"></label><label class="f"><span>Indireto (MOI)</span><input type="number" inputmode="numeric" min="0" data-ok="moi" value="${o.moi||''}" placeholder="0"></label></div>
     <p class="note" id="otot">Total previsto: ${pl(tot,'pessoa','pessoas')}.</p></fieldset>
-  <fieldset><legend>Realizado (RDOs com esta OS)</legend>${realHTML(o,R)}</fieldset></div>
+  <fieldset><legend>Realizado (RDOs com esta OS)</legend>${realHTML(o,R)}</fieldset>${anxHTML(o)}</div>
   ${isAdm()?`<h3>Excluir</h3><p class="note">Excluir apaga esta ordem do planejamento. Os RDOs não mudam.</p><div class="row"><button class="btn del" data-a="pldel">${S.arm==='pldel'?'Clique de novo para excluir':'Excluir esta ordem'}</button></div>`:'<p class="note">Para tirar a ordem do planejamento, marque a situação “Cancelada”.</p>'}`}
 const dupOS=o=>!!o.os&&ords().some(x=>x.id!==o.id&&osK(x.os)===osK(o.os));
 function realHTML(o,R){if(!o.os)return '<p class="mut">Preencha o Nº da OS para ver os RDOs desta ordem.</p>';
@@ -1127,10 +1155,16 @@ function realHTML(o,R){if(!o.os)return '<p class="mut">Preencha o Nº da OS para
 
 /* ações, digitação e escolhas do planejamento */
 function planAct(a,t){const o=docs.get(S.cur);
+  if(a==='plordp'){if(isCtd()){S.view='ordp';render();scrollTo(0,0)}return true}
+  if(a==='plord'&&isCtd()){if(podeVerOrd(docs.get(t.dataset.id))){S.ordBack='ordp';S.cur=t.dataset.id;S.view='ord';render();scrollTo(0,0)}return true}
+  if(a==='plrdo'&&isCtd()){const r=docs.get(t.dataset.id);if(r&&r.ct===ME.ct){S.ret={view:'ord',cur:S.cur};S.cur=r.id;S.view='edit';S.tab='dia';render();scrollTo(0,0)}return true}
+  if(a==='planxbx'){anxBaixar(docs.get(t.dataset.id),t);return true}
+  if(a==='planxrm'){const x=docs.get(t.dataset.id);if(!x||x.kind!=='anx'||!podeRmAnx(x))return true;if(S.arm!=='planxrm'||S.armId!==x.id){S.arm='planxrm';S.armId=x.id;vOrd();return true}S.arm='';S.armId='';
+    for(let k=0;k<x.n;k++)rmPhoto(x.id+'-'+k,x.ct);rmDoc(x);vOrd();st('Anexo removido');return true}
   if(a==='plan'){if(isPrin()){S.view='plan';render();scrollTo(0,0)}return true}
   if(a==='plosab'){if(isPrin()){S.view='osab';render();scrollTo(0,0)}return true}
   if(!isPrin())return false;
-  if(a==='plnova'){const n={id:nid(),kind:'ord',ct:'',os:'',desc:'',area:'',pct:(S.pf&&S.pf.ct)||'',ctr:'',ini:today(),fim:'',sit:'planejada',prio:'media',mod:0,moi:0,created:Date.now()};
+  if(a==='plnova'){const n={id:nid(),kind:'ord',ct:'',cv:1,os:'',desc:'',area:'',pct:(S.pf&&S.pf.ct)||'',ctr:'',ini:today(),fim:'',sit:'planejada',prio:'media',mod:0,moi:0,created:Date.now()};
     if(n.pct){const C=ctrsOf(n.pct).filter(c=>!c.encerrado);if(C.length===1){n.ctr=C[0].id;n.area=C[0].area||''}}
     S.ordBack=S.view==='osab'?'osab':'plan';persist(n);S.cur=n.id;S.view='ord';render();scrollTo(0,0);setTimeout(()=>{const i=$('[data-ok=os]');if(i)i.focus()},60);return true}
   if(a==='plord'){if(S.view!=='ord')S.ordBack=S.view==='osab'?'osab':'plan';S.cur=t.dataset.id;S.view='ord';render();scrollTo(0,0);return true}
@@ -1147,14 +1181,14 @@ function planInput(el,o){if(!o||o.kind!=='ord'||!isPrin())return;const k=el.data
   if(k==='area'||k==='desc'){o[k]=el.value.slice(0,k==='desc'?2000:120);persistSoon(o);return}
   if(k==='mod'||k==='moi'){o[k]=qtd(el.value);persistSoon(o);const p=$('#otot');if(p)p.textContent=`Total previsto: ${pl(o.mod+o.moi,'pessoa','pessoas')}.`;const v=$('#oprev');if(v)v.textContent=`previsto ${o.mod+o.moi}`}}
 function planChange(el,o){if(!o||o.kind!=='ord'||!isPrin())return;const k=el.dataset.ok;
-  if(k==='pct'){o.pct=el.value;const C=o.pct?ctrsOf(o.pct).filter(c=>!c.encerrado):[];o.ctr=C.length===1?C[0].id:'';if(o.ctr&&!o.area)o.area=(docs.get(o.ctr)||{}).area||'';persist(o);vOrd();return}
+  if(k==='pct'){o.pct=el.value;o.ct=o.pct;const C=o.pct?ctrsOf(o.pct).filter(c=>!c.encerrado):[];o.ctr=C.length===1?C[0].id:'';if(o.ctr&&!o.area)o.area=(docs.get(o.ctr)||{}).area||'';persist(o);anxRetag(o);vOrd();return}
   if(k==='ctr'){o.ctr=el.value;const c=docs.get(o.ctr);if(c&&!o.area)o.area=c.area||'';persist(o);vOrd();return}
   if(k==='ini'||k==='fim'){o[k]=isDate(el.value)?el.value:'';persist(o);vOrd();dChrome();return}
   if(['os','area','desc','mod','moi'].includes(k))persist(o)}
 function planFoot(){const O=ords(),hj=today();return `<span><b>${pl(O.length,'ordem','ordens')}</b> &nbsp;|&nbsp; ${O.filter(o=>o.sit==='execucao').length} em execução &nbsp;|&nbsp; ${O.filter(atras).length} atrasada${O.filter(atras).length===1?'':'s'} &nbsp;|&nbsp; ${O.filter(o=>!encerr(o)&&o.ini&&o.ini<=hj&&oFim(o)>=hj).length} previstas para hoje</span><span>Planejamento: só ${esc(EMP.nome)}</span>`}
 
 /* OS em aberto (aba embaixo do título): ordens planejadas, liberadas ou em execução, agrupadas por parceira */
-function vOsab(){if(!isPrin()){S.view='list';return vList()}
+function vOsab(){if(!isPrin()){S.view='list';return vList()}ordMigra();
   $('#ttl').textContent='Ordens em aberto';$('#back').hidden=false;
   const A=ords().filter(o=>!encerr(o)),M=rdoMap(),K=ctdas(),G=K.map(k=>[k,A.filter(o=>o.pct===k.id)]),sem=A.filter(o=>!o.pct||!K.some(k=>k.id===o.pct));
   const com=G.filter(([,L])=>L.length),vaz=G.filter(([,L])=>!L.length),at=A.filter(atras).length;
@@ -1173,16 +1207,71 @@ function tabOS(L,M){return `<table class="otab"><thead><tr><th>OS</th><th>Descri
     <td data-l="Início">${fdate(o.ini)||'—'}</td><td data-l="Término">${fdate(o.fim)||'—'}${atras(o)?' <b class="atrt">atrasada</b>':''}</td><td data-l="Situação"><span class="sib s-${o.sit}">${SITN[o.sit]}</span></td><td data-l="Prioridade"><span class="pr p-${o.prio}">${PRION[o.prio]}</span></td>
     <td data-l="Realizado">${R.n?`${pl(R.n,'RDO','RDOs')} · último ${dm(R.ult)}`:'<span class="mut">sem RDO</span>'}</td></tr>`}).join('')}</tbody></table>`}
 
+/* anexos da ordem: APR e PDF da OS (empresa principal e a parceira da ordem) */
+const podeAnexar=o=>isPrin()||(isCtd()&&podeVerOrd(o));
+const podeRmAnx=x=>isPrin()||(isCtd()&&x.ct===ME.ct&&!!x.por&&x.por.uid===ME.uid);
+function anxHTML(o){const A=anxOf(o.id),pode=podeAnexar(o);
+  return `<fieldset class="anx"><legend>Anexos</legend>${ANXT.map(([t,l])=>{const L=A.filter(x=>x.tipo===t);
+    return `<div class="anxg"><div class="anxh"><b>${l}</b>${pode?`<label class="btn sm up">+ Anexar${L.length?' outro':''}<input type="file" accept="application/pdf,image/*" data-anx="${t}" aria-label="Anexar ${l}"></label>`:''}</div>
+    ${L.length?L.map(x=>`<div class="anxr"><button class="anxb" data-a="planxbx" data-id="${esc(x.id)}" title="Baixar">${IC.pdf}<span>${esc(x.nome)}</span></button><small>${ktam(x.tam)}${x.por?' · '+esc(x.por.nome):''}${x.em?' · '+fhora(x.em):''}</small>${podeRmAnx(x)?`<button class="anxx" data-a="planxrm" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.nome)}">${S.arm==='planxrm'&&S.armId===x.id?'Remover?':'✕'}</button>`:''}</div>`).join(''):'<p class="mut anxv">Nenhum arquivo.</p>'}</div>`}).join('')}
+  <p class="note">PDF ou foto, até 10 MB. ${o.ct?`A ${esc(EMP.nome)} e a ${esc(ctdaNome(o.ct))} veem e baixam.`:'Escolha a parceira para ela também ver os anexos.'}</p></fieldset>`}
+const lerB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+async function anxAdd(el,o){const f=el.files&&el.files[0],tipo=el.dataset.anx==='os'?'os':'apr';el.value='';if(!f||!podeVerOrd(o)||!podeAnexar(o))return;
+  if(!/^(application\/pdf|image\/)/.test(f.type||'')&&!/\.pdf$/i.test(f.name)){st('Anexe um PDF ou uma foto');return}
+  if(f.size>ANXMAX){st('O arquivo passa de 10 MB');return}
+  st('Anexando…');let b=null;try{b=await lerB64(f)}catch(e){st('Não deu para ler o arquivo');return}
+  const id=nid(),P=[];for(let k=0;k<b.length;k+=CHK)P.push(b.slice(k,k+CHK));
+  P.forEach((d,k)=>putPhoto(id+'-'+k,{data:d,w:k,h:P.length,ct:o.ct||''}));
+  persist({id,kind:'anx',ct:o.ct||'',ord:o.id,tipo,nome:f.name.slice(0,160),mime:f.type||'application/pdf',tam:f.size,n:P.length,por:{uid:ME.uid,nome:ME.nome},em:Date.now(),created:Date.now()});
+  if(S.view==='ord'&&S.cur===o.id)vOrd();st(`${tipo==='os'?'PDF da OS':'APR'} anexado`)}
+async function anxBaixar(x,btn){if(!x||x.kind!=='anx')return;const o=docs.get(x.ord);if(!(isPrin()||(isCtd()&&x.ct===ME.ct)))return;
+  if(btn)btn.disabled=true;st('Baixando o anexo…');
+  try{const P=[];for(let k=0;k<x.n;k++){const r=await getPhoto(x.id+'-'+k);if(!r||!okChunk(r.data)){st('O anexo ainda não chegou a este aparelho: tente de novo com internet');return}P.push(r.data)}
+    const bin=atob(P.join('')),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+    const bl=new Blob([u],{type:x.mime||'application/octet-stream'}),nm=x.nome||'anexo.pdf';
+    if(dl)await dl.save({filename:nm,data:bl});else{const h=URL.createObjectURL(bl),a=document.createElement('a');a.href=h;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(h),5000)}
+    st('Anexo baixado')}catch(e){st('Não deu para baixar o anexo')}finally{if(btn)btn.disabled=false}}
+/* a ordem mudou de parceira: os anexos passam para a nova (registro e pedaços do arquivo) */
+async function anxRetag(o){for(const x of anxOf(o.id)){if(x.ct===o.ct)continue;const old=x.ct;x.ct=o.ct;persist(x);
+  for(let k=0;k<x.n;k++){const id=x.id+'-'+k,r=await getPhoto(id);if(r&&okChunk(r.data))putPhoto(id,{data:r.data,w:k,h:x.n,ct:o.ct});else if(old!==o.ct)void 0}}}
+
+/* parceira: lista das ordens dela e a ficha da ordem (só leitura, com anexos) */
+function vOrdP(){if(!isCtd()){S.view='list';return vList()}
+  $('#ttl').textContent='Ordens';$('#back').hidden=false;ordReconcile();
+  const L=ordsC(),M=rdoMap(),abt=L.filter(o=>!encerr(o)),fei=L.filter(o=>o.sit==='concluida');
+  const srt=X=>X.slice().sort((a,b)=>(atras(b)-atras(a))||String(a.fim||a.ini||'9').localeCompare(String(b.fim||b.ini||'9'))||String(a.os).localeCompare(String(b.os)));
+  $('#main').innerHTML=`<h2 class="pgt">Ordens</h2><p class="mut">Ordens de serviço da ${esc(ctdaNome(ME.ct))} planejadas pela ${esc(EMP.nome)}. Abra a ordem para ver os detalhes e anexar a APR ou o PDF da OS.</p>
+  ${L.length?'':'<div class="empty"><p><b>Nenhuma ordem para a sua empresa ainda.</b></p><p class="mut">As ordens aparecem aqui quando a '+esc(EMP.nome)+' planeja um serviço para vocês.</p></div>'}
+  ${abt.length?`<h3>Em aberto <span class="ct">${abt.length}</span></h3>${gruposCtr(srt(abt),M)}`:''}
+  ${fei.length?`<h3>Concluídas <span class="ct">${fei.length}</span></h3>${gruposCtr(srt(fei),M)}`:''}`}
+function gruposCtr(L,M){const cs=[...new Set(L.map(o=>docs.has(o.ctr)?o.ctr:''))].sort((a,b)=>(a?0:1)-(b?0:1)||String((docs.get(a)||{}).num).localeCompare(String((docs.get(b)||{}).num)));
+  return cs.map(ci=>{const c=docs.get(ci),Lc=L.filter(o=>(docs.has(o.ctr)?o.ctr:'')===ci);return `<section class="xl osg"><h4 class="osc">${c?`Contrato ${esc(c.num||'sem número')}${c.servico?` <small>${esc(c.servico)}</small>`:''}`:'Sem contrato'} <span class="ct">${Lc.length}</span></h4>
+  <table class="otab otc"><thead><tr><th>OS</th><th>Descrição</th><th>Área</th><th>Início</th><th>Término</th><th>Situação</th><th>Anexos</th><th>RDOs</th></tr></thead><tbody>
+  ${Lc.map(o=>{const R=realiz(o,M),A=anxOf(o.id),na=t=>A.filter(x=>x.tipo===t).length;return `<tr data-a="plord" data-id="${esc(o.id)}"${atras(o)?' class="atr"':''}><td data-l="OS"><button class="osb" data-a="plord" data-id="${esc(o.id)}">${esc(o.os||'—')}</button></td><td data-l="Descrição">${esc(o.desc||'—')}</td><td data-l="Área">${esc(o.area||'—')}</td>
+    <td data-l="Início">${fdate(o.ini)||'—'}</td><td data-l="Término">${fdate(o.fim)||'—'}${atras(o)?' <b class="atrt">atrasada</b>':''}</td><td data-l="Situação"><span class="sib s-${o.sit}">${SITN[o.sit]}</span></td>
+    <td data-l="Anexos">${na('apr')?'<span class="ok1">APR ✓</span>':'<span class="mut">sem APR</span>'} · ${na('os')?'<span class="ok1">OS ✓</span>':'<span class="mut">sem PDF da OS</span>'}</td><td data-l="RDOs">${R.n?`${R.n} · último ${dm(R.ult)}`:'<span class="mut">nenhum</span>'}</td></tr>`}).join('')}</tbody></table></section>`}).join('')}
+function vOrdC(o){$('#ttl').textContent=o.os?`OS nº ${o.os}`:'Ordem';$('#back').hidden=false;const c=docs.get(o.ctr),R=realiz(o),pr=o.ini&&o.fim&&o.fim>=o.ini?dias(o.ini,o.fim)+1:0,cv=(l,v)=>v?`<span>${l}:</span><span>${v}</span>`:'';
+  $('#main').innerHTML=`<h2>Ordem ${esc(o.os||'—')}</h2><p class="mut"><span class="sib s-${o.sit}">${SITN[o.sit]}</span> · prioridade ${PRION[o.prio].toLowerCase()}${atras(o)?' · <b class="atrt">atrasada</b>':''}</p>
+  <div class="dcols"><fieldset><legend>Ordem</legend><div class="kr">${cv('Nº da OS',esc(o.os||'—'))}${cv('Descrição',esc(o.desc||'—').replace(/\n/g,'<br>'))}${cv('Área',esc(o.area))}${cv('Contrato',c?esc(c.num||'sem número')+(c.servico?' · '+esc(c.servico):''):'')}
+    ${cv('Início previsto',fdate(o.ini))}${cv('Término previsto',fdate(o.fim)+(pr?` (${pl(pr,'dia','dias')})`:''))}${cv('Efetivo previsto',o.mod+o.moi?`${o.mod} direto, ${o.moi} indireto`:'')}</div>
+    <p class="note">Planejada pela ${esc(EMP.nome)}. Use esta OS no campo “Nº da OS” do RDO.</p></fieldset>
+  ${anxHTML(o)}
+  <fieldset><legend>RDOs com esta OS</legend>${R.n?`<p class="note">${pl(R.n,'RDO','RDOs')} · último ${fdate(R.ult)}</p><div class="orl">${R.R.map(r=>{const e=efet(r);return `<button class="orr" data-a="plrdo" data-id="${esc(r.id)}"><span>${fdate(r.data)}</span><span class="orp">${esc(r.turno||'')}</span>${stBadge(r)}<span>${pl(e.dir+e.ind,'pessoa','pessoas')}</span></button>`}).join('')}</div>`:'<p class="mut">Nenhum RDO com esta OS ainda.</p>'}</fieldset></div>`}
+/* a ordem pode ter mudado de parceira: tira do aparelho as que não são mais desta parceira */
+let recT=0;async function ordReconcile(){if(!isCtd()||!B||!B.ordsCt||Date.now()-recT<60000)return;recT=Date.now();
+  try{const ids=new Set(await B.ordsCt());let ch=false;for(const o of [...docs.values()])if(o.kind==='ord'&&!ids.has(o.id)&&!dirty.has(o.id)){docs.delete(o.id);IDB.del('docs',o.id);ch=true}
+    if(ch&&AU.st==='in'&&['ordp','ord'].includes(S.view))render()}catch(e){}}
+
 /* ---------- fotos ---------- */
 const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
 function enc(im,max,q){const W=im.naturalWidth||im.videoWidth||im.width,H=im.naturalHeight||im.videoHeight||im.height,r=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*r));c.height=Math.max(1,Math.round(H*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const o={data:c.toDataURL('image/jpeg',q),w:c.width,h:c.height};c.width=c.height=0;return o}
 function fit(im){let r=enc(im,1280,.7);if(r.data.length>235000)r=enc(im,1024,.6);if(r.data.length>235000)r=enc(im,800,.5);r.t=enc(im,256,.6).data;return r}
 async function shrink(file){const u=URL.createObjectURL(file);let im=null;try{im=await loadImg(u);return fit(im)}finally{URL.revokeObjectURL(u);if(im){im.onload=im.onerror=null;im.removeAttribute('src')}im=null}}
-async function fLocal(id){if(fmem.has(id))return fmem.get(id);const r=await IDB.get('fotos',id);return r&&okImg(r.data)?r:null}
+async function fLocal(id){if(fmem.has(id))return fmem.get(id);const r=await IDB.get('fotos',id);return r&&okData(r.data)?r:null}
 function putPhoto(id,rec){fmem.set(id,rec);IDB.put('fotos',id,rec).then(ok=>{if(ok&&fmem.get(id)===rec)fmem.delete(id)});mark(id,'f',{ct:rec.ct||''});later(800)}
 function rmPhoto(id,ct){fmem.delete(id);IDB.del('fotos',id);mark(id,'xf',{ct:ct||''});later(800)}
 async function getPhoto(id){const l=await fLocal(id);if(l)return l;if(!B||AU.st!=='in')return null;
-  try{const v=await B.getFoto(id);if(v&&okImg(v.data)){const r={data:v.data,w:+v.w||0,h:+v.h||0};if(!(await IDB.put('fotos',id,r)))fmem.set(id,r);return r}}catch(e){}return null}
+  try{const v=await B.getFoto(id);if(v&&okData(v.data)){const r={data:v.data,w:+v.w||0,h:+v.h||0};if(!(await IDB.put('fotos',id,r)))fmem.set(id,r);return r}}catch(e){}return null}
 function hydrate(root){for(const el of (root||document).querySelectorAll('[data-fid]:not([data-h])')){el.dataset.h='1';getPhoto(el.dataset.fid).then(r=>{if(r&&okImg(r.data))el.style.backgroundImage=`url('${r.data}')`})}}
 async function takePhotos(files,max,ct){const out=[];for(const f of files.slice(0,Math.max(0,max))){try{const r=await shrink(f),id=nid();putPhoto(id,{data:r.data,w:r.w,h:r.h,ct});out.push({id,w:r.w,h:r.h,t:r.t,leg:'',ts:Date.now()})}catch(e){st('Não foi possível ler uma das imagens')}}return out}
 async function addFiles(kind,files){
@@ -1318,7 +1407,7 @@ async function backup(btn){await busy(btn,'Preparando backup…',async()=>{const
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!isAdm())return;
   try{const j=JSON.parse(await f.text()),a=j&&Array.isArray(j.docs)?j.docs:null;if(!a)throw 0;let n=0,nf=0;const own=new Map();
     a.forEach(o=>{const x=norm(o);if(x){fotosOf(x).forEach(p=>own.set(p.id,x.ct));persist(x);n++}});
-    if(j.fotos&&typeof j.fotos==='object')for(const [id,x] of Object.entries(j.fotos))if(okId(id)&&x&&okImg(x.data)&&own.has(id)){putPhoto(id,{data:x.data,w:+x.w||0,h:+x.h||0,ct:own.get(id)});nf++}
+    if(j.fotos&&typeof j.fotos==='object')for(const [id,x] of Object.entries(j.fotos))if(okId(id)&&x&&okData(x.data)&&own.has(id)){putPhoto(id,{data:x.data,w:+x.w||0,h:+x.h||0,ct:own.get(id)});nf++}
     st(`${n} registros e ${nf} fotos restaurados`);render()}catch(err){st('Arquivo inválido')}});
 
 /* ---------- eventos ---------- */
@@ -1380,7 +1469,7 @@ document.addEventListener('click',async e=>{
   else if(a==='camtorch'&&CAM.s&&CAM.tc){CAM.torch=!CAM.torch;t.setAttribute('aria-pressed',String(CAM.torch));CAM.s.getVideoTracks()[0].applyConstraints(camAdv()).catch(()=>{})}
   else if(a==='exp'&&isAdm())backup(t);
   else if(a==='imp'&&isAdm())$('#imp').click()});
-$('#back').onclick=()=>{if(S.view==='edit'&&S.ret&&docs.has(S.ret.cur)){S.view=S.ret.view;S.cur=S.ret.cur;S.ret=null}else{S.ret=null;S.view=S.view==='ord'?(S.ordBack==='osab'?'osab':'plan'):S.view==='osab'?'plan':S.view==='ctr'||(S.view==='efcad'&&isPrin())?'cad':'list'}S.arm='';render();scrollTo(0,0)};
+$('#back').onclick=()=>{if(S.view==='edit'&&S.ret&&docs.has(S.ret.cur)){S.view=S.ret.view;S.cur=S.ret.cur;S.ret=null}else{S.ret=null;S.view=S.view==='ord'?(['osab','ordp'].includes(S.ordBack)?S.ordBack:'plan'):S.view==='osab'?'plan':S.view==='ctr'||(S.view==='efcad'&&isPrin())?'cad':'list'}S.arm='';render();scrollTo(0,0)};
 document.addEventListener('submit',e=>{const f=e.target;
   if(f.id==='fauth'){e.preventDefault();doAuth(f);return}
   if(f.dataset.efadd){e.preventDefault();const o=docs.get(S.cur),k=f.dataset.efadd,v=String(new FormData(f).get('f')||'').trim().replace(/\s+/g,' ').slice(0,120);if(!canEdit(o)||!v||!o[k])return;
@@ -1417,7 +1506,7 @@ $('#main').addEventListener('input',e=>{const el=e.target,o=docs.get(S.cur);if(e
   if(el.dataset.pq!==undefined){const q=nrm(el.value);document.querySelectorAll('.pck').forEach(x=>{x.hidden=!!q&&!String(x.dataset.txt||'').includes(q)});return}
   if(el.dataset.eq!==undefined){S.eq=el.value;const l=$('#plist');if(l)l.innerHTML=pRows(isCtd()?ME.ct:S.efCt,isCtd());return}
   const cr=docs.get(el.dataset.pn||el.dataset.pf||el.dataset.pm||'');if(cr&&cr.kind==='cracha'&&isCtd()&&cr.ct===ME.ct){if(el.dataset.pn)cr.nome=el.value.slice(0,80);else if(el.dataset.pf)cr.f=el.value.slice(0,120);else cr.mat=el.value.slice(0,40);persistSoon(cr)}});
-document.addEventListener('change',e=>{const el=e.target,o=docs.get(S.cur);if(el.dataset.ok){planChange(el,o);return}if(el.dataset.plf){S.pf=S.pf||{ct:'',sit:'ativas'};S.pf[el.dataset.plf]=el.value;vPlan();return}
+document.addEventListener('change',e=>{const el=e.target,o=docs.get(S.cur);if(el.dataset.anx){anxAdd(el,o);return}if(el.dataset.ok){planChange(el,o);return}if(el.dataset.plf){S.pf=S.pf||{ct:'',sit:'ativas'};S.pf[el.dataset.plf]=el.value;vPlan();return}
   if(el.type==='file'&&el.dataset.up){const files=[...el.files],kind=el.dataset.up;el.value='';if(files.length)addFiles(kind,files);return}
   if(el.dataset.usel){S.usel[el.dataset.usel]=el.value;return}
   if(el.dataset.pl){const c=docs.get(el.dataset.pl);if(c&&c.kind==='cracha'&&isCtd()&&c.ct===ME.ct){c.lista=el.value==='moi'?'moi':'mod';persist(c)}return}

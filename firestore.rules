@@ -127,6 +127,8 @@ service cloud.firestore {
     // Contratadas: entram com o e-mail; cada uma lê e grava só os próprios RDOs (campo ct), e só enquanto estão em rascunho ou devolvidos.
     // Um RDO aprovado só muda pelas mãos de um administrador da empresa principal (reabrir).
     // A contratada também grava o cadastro dos crachás do pessoal dela (kind 'cracha': nome, função e nº de série do NFC).
+    // Ordens (kind 'ord', ct = parceira): só a empresa principal grava; a parceira lê as dela.
+    // Anexos das ordens (kind 'anx': APR e PDF da OS): a parceira cria os dela e só altera ou remove os que ela mesma anexou.
     function rdoUserPath(uid) { return /databases/$(database)/documents/rdo_users/$(uid); }
     function rdoMe() { return get(rdoUserPath(request.auth.uid)).data; }
     function rdoAtivo() { return signedIn() && exists(rdoUserPath(request.auth.uid)) && rdoMe().status == 'ativo'; }
@@ -192,14 +194,17 @@ service cloud.firestore {
       allow create: if rdoDocOk()
         && (rdoPrin()
             || (rdoCtd(request.resource.data.ct) && request.resource.data.kind == 'rdo' && request.resource.data.st in ['rascunho', 'enviado'])
-            || (rdoCtd(request.resource.data.ct) && request.resource.data.kind == 'cracha'));
+            || (rdoCtd(request.resource.data.ct) && request.resource.data.kind == 'cracha')
+            || (rdoCtd(request.resource.data.ct) && request.resource.data.kind == 'anx'));
       allow update: if rdoDocOk()
         && ((rdoPrin() && (resource.data.st != 'aprovado' || rdoAdmin()))
             || (rdoCtd(resource.data.ct) && request.resource.data.ct == resource.data.ct
                 && resource.data.kind == 'rdo' && request.resource.data.kind == 'rdo'
                 && resource.data.st in ['rascunho', 'devolvido'] && request.resource.data.st in ['rascunho', 'enviado'])
             || (rdoCtd(resource.data.ct) && request.resource.data.ct == resource.data.ct
-                && resource.data.kind == 'cracha' && request.resource.data.kind == 'cracha'));
+                && resource.data.kind == 'cracha' && request.resource.data.kind == 'cracha')
+            || (rdoCtd(resource.data.ct) && request.resource.data.ct == resource.data.ct
+                && resource.data.kind == 'anx' && request.resource.data.kind == 'anx' && resource.data.by == request.auth.uid));
       allow delete: if rdoAdmin();
     }
 

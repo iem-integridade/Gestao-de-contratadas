@@ -19,6 +19,10 @@ Relatório diário de obra (RDO) das parceiras, com aprovação pela empresa pri
 - **Assinaturas:** ao enviar, entram o nome, o e-mail e a data de quem enviou (parceira); ao aprovar, o nome, a matrícula e a data de quem aprovou (empresa principal).
 - **PDF:** no layout do relatório diário de obra, com cabeçalho e rodapé em todas as folhas, efetivo, equipamentos, as seções 01, 02 e 03, assinaturas e uma folha por foto de evidência.
 
+- **Planejamento de ordens (empresa principal):** semana, Gantt e ordens em aberto por parceira e contrato. Cada ordem tem OS, descrição, área, parceira, contrato, datas previstas, situação, prioridade e efetivo previsto; o realizado vem dos RDOs enviados com a mesma OS.
+- **Ordens para as parceiras:** cada parceira vê as ordens dela, de planejada até concluída (as canceladas não aparecem), em “Ordens”, no computador e no celular.
+- **Anexos da ordem:** a empresa principal e a parceira da ordem anexam a APR e o PDF da OS (PDF ou foto, até 10 MB). Os arquivos ficam em pedaços em `rdo_fotos`. A parceira só remove os anexos que ela mesma colocou.
+
 ## Antes do primeiro uso: Firebase (projeto inspecao-campo)
 
 1. **Regras:** em *Firestore Database* → *Regras*, apague o texto que está lá, cole o arquivo `firestore.rules` deste repositório **inteiro** e clique em *Publicar*. Ele traz as regras dos três apps (Inspeção Estrutural, Inspeção IA e RDO); as dos dois primeiros continuam as mesmas.
