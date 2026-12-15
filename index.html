@@ -274,6 +274,7 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
   .dtop:not([hidden]){display:block;padding:0 20px}
   .dtop .dtool{margin-bottom:0}
   .dtool .dbtn[aria-current=page]{background:var(--acc);color:var(--acc2);box-shadow:inset 0 -3px 0 var(--acc2)}
+  .dtool .dbtn.pri{background:var(--acc2);color:#14181c;border-radius:6px;margin-bottom:4px}
   .dtp .mh{display:none}
   .dtp.dkw .wrap{padding-top:16px}
 }
@@ -694,7 +695,7 @@ function dChrome(){const d=DESK()&&AU.st==='in';document.body.classList.toggle('
   if(nv)nv.innerHTML=d?`<button data-a="home"${['list','edit','novo'].includes(S.view)||(S.view==='efcad'&&!isPrin())?' aria-current="page"':''}>RDOs${ctN(nR)}</button>`:'';
   const tp=$('#dtop'),mv=d&&(S.view==='list'||(isPrin()&&['cad','ctr','users','efcad'].includes(S.view))),cur=v=>v.includes(S.view)?' aria-current="page"':'';document.body.classList.toggle('dtp',mv);
   if(tp){tp.hidden=!mv;tp.innerHTML=mv?`<div class="dhead"><span class="logo"><img src="icon-192.png" alt="" width="36" height="36">${APPN}</span><span class="mut">${ME?`Usuário: <b>${esc(ME.nome)}</b> · ${meLine()}`:''}</span></div>
-  <div class="dtool">${S.view==='list'&&novoOk()?'<button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}${isPrin()?`<button class="dbtn" data-a="cad"${cur(['cad','ctr','efcad'])}>Contratadas e contratos</button>`:''}${isAdm()?`<button class="dbtn" data-a="users"${cur(['users'])}>Usuários e acessos${ctN(nU)}</button>`:''}</div>`:''}
+  <div class="dtool"><button class="dbtn" data-a="home"${cur(['list'])}>RDOs${ctN(nR)}</button>${isPrin()?`<button class="dbtn" data-a="cad"${cur(['cad','ctr','efcad'])}>Contratadas e contratos</button>`:''}${isAdm()?`<button class="dbtn" data-a="users"${cur(['users'])}>Usuários e acessos${ctN(nU)}</button>`:''}${S.view==='list'&&novoOk()?'<span class="sp"></span><button class="dbtn pri" data-a="novo">+ Novo RDO</button>':''}</div>`:''}
   const f=$('#dfoot');if(!f)return;if(!d){f.hidden=true;return}const o=S.view==='edit'?docs.get(S.cur):null,A=visRdos();
   f.innerHTML=o?`<span><b>${esc(osT(o))}</b> &nbsp;|&nbsp; ${fdate(o.data)} &nbsp;|&nbsp; ${esc(ctdaNome(o.ct))} &nbsp;|&nbsp; ${ST[o.st]}</span><span>Banco da equipe</span>`
     :`<span><b>${pl(A.length,'RDO','RDOs')}</b> &nbsp;|&nbsp; ${A.filter(x=>x.st==='enviado').length} aguardando aprovação &nbsp;|&nbsp; ${A.filter(x=>x.st==='aprovado').length} aprovados</span><span>${esc(EMP.nome)}</span>`;f.hidden=false}
