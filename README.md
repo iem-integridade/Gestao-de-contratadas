@@ -1,24 +1,33 @@
 # RDO Contratadas
 
-Cópia do app **Inspeção Estrutural** (versão sem IA) que vai virar o **relatório diário de obra (RDO) das contratadas**, com aprovação pela empresa principal. Por enquanto, ela funciona igual ao app de inspeção; as telas do RDO entram nas próximas versões.
+Relatório diário de obra (RDO) das contratadas, com aprovação pela empresa principal. Funciona no celular e no computador, também sem internet.
 
 **Abrir:** https://lauraduarte1007-sys.github.io/RDO-Contratadas/
 
-- Os apps [Inspeção Estrutural](https://lauraduarte1007-sys.github.io/Inspecao-campo/) e [Inspeção IA](https://lauraduarte1007-sys.github.io/Inspe-o-campo-IA/) não são alterados por esta cópia.
-- Os dados ficam separados: coleções `rdo_` no mesmo projeto Firebase (`rdo_users`, `rdo_docs`, `rdo_fotos`, `rdo_config` e `rdo_contas`), login próprio, banco local próprio no aparelho e cache próprio para o modo sem internet.
-- Para entrar, use a mesma matrícula e senha do app principal, ou crie um cadastro. A primeira pessoa a entrar vira administradora desta cópia e libera as demais em *Usuários e acessos*.
-- Na primeira entrada, o administrador envia o modelo do relatório (.xlsx), como no app principal. O modelo fica no banco, só para logins ativos, e não vai para este repositório.
+## Como funciona
 
-## Antes do primeiro uso: regras do Firebase
+- **Empresa principal** (entra com a matrícula): cadastra as contratadas e os contratos, libera o acesso do pessoal das contratadas, vê os RDOs enviados, comenta, aprova ou devolve para correção.
+- **Contratadas** (entram com o e-mail): preenchem o RDO do dia e enviam para aprovação. Cada contratada vê só os próprios RDOs.
+- **No RDO:** dia, turno e condições do tempo (manhã, tarde e noite); efetivo de mão de obra indireta (MOI) e direta (MOD) e equipamentos, com previsto e real; 01 - descrição das atividades; 02 - comentários da empresa principal; 03 - ocorrências; até 10 fotos de evidência com legenda. Dias decorridos, restantes e de atraso saem do contrato.
+- **Crachás por NFC:** na aba Efetivo, “Ler crachás” soma uma pessoa na função de cada crachá aproximado do celular. Funciona no Chrome do Android com o NFC ligado (o iPhone não deixa sites lerem NFC). A função vem do texto gravado no crachá (por exemplo “Caldeireiro”, “Nome; Função” ou JSON com `nome` e `funcao`); se o crachá só tem o número de série, a contratada diz de quem é na primeira leitura e o app guarda (menu ⋮ → Crachás). Cada crachá conta uma vez por RDO, e dá para desfazer. Alguns crachás de controle de acesso não são lidos pelo navegador: vale testar com um.
+- **Situações:** rascunho → aguardando aprovação → aprovado. Se a empresa principal devolver, o RDO volta para a contratada com o comentário, ela corrige e reenvia. O RDO enviado fica travado para a contratada; o aprovado fica travado para todos, e só um administrador pode reabrir.
+- **Assinaturas:** ao enviar, entram o nome, o e-mail e a data de quem enviou (contratada); ao aprovar, o nome, a matrícula e a data de quem aprovou (empresa principal).
+- **PDF:** no layout do relatório diário de obra, com cabeçalho e rodapé em todas as folhas, efetivo, equipamentos, as seções 01, 02 e 03, assinaturas e uma folha por foto de evidência.
 
-O arquivo `firestore.rules` deste repositório traz as regras dos três apps: o principal, a cópia com IA (prefixo `ia_`) e esta cópia (prefixo `rdo_`). As regras dos dois primeiros continuam as mesmas.
+## Antes do primeiro uso: Firebase (projeto inspecao-campo)
 
-1. Abra o Firebase do projeto **inspecao-campo** e vá em *Firestore Database* → *Regras*.
-2. Apague o texto que está lá e cole o arquivo `firestore.rules` **inteiro**.
-3. Clique em *Publicar*.
+1. **Regras:** em *Firestore Database* → *Regras*, apague o texto que está lá, cole o arquivo `firestore.rules` deste repositório **inteiro** e clique em *Publicar*. Ele traz as regras dos três apps (Inspeção Estrutural, Inspeção IA e RDO); as dos dois primeiros continuam as mesmas.
+2. **Índice das contratadas:** em *Firestore Database* → *Índices* → *Composto*, clique em *Criar índice*: coleção `rdo_docs`; campos `ct` (Crescente) e `ts` (Crescente); escopo *Coleção*. O índice leva alguns minutos para ficar pronto. Sem ele, o app das contratadas avisa que falta o índice. O arquivo `firestore.indexes.json` tem o mesmo índice, para quem usa a linha de comando do Firebase.
+3. **E-mail de senha nova:** o “Esqueci a senha” das contratadas usa o e-mail padrão do Firebase (*Authentication* → *Modelos*). Não precisa configurar nada.
 
-Sem esse passo, o login nesta cópia dá erro de permissão.
+## Primeiro acesso
 
-## Servidor da TI
+1. A primeira pessoa a entrar com matrícula vira administradora. Quem já usa o app de inspeção entra com a mesma matrícula e senha.
+2. Em **Contratadas e contratos**: o nome da empresa principal (vai para o PDF), as contratadas (com logotipo) e os contratos, com os dados do cabeçalho do RDO e as listas de funções (MOI e MOD) e de equipamentos. As listas aceitam uma linha por item e a quantidade prevista depois de um ponto e vírgula; dá para colar do Excel.
+3. O pessoal de cada contratada cria o cadastro com o e-mail. Em **Usuários e acessos**, o administrador escolhe a contratada da pessoa e libera.
 
-A pasta `servidor-ti` é o mesmo servidor do app principal, para quem quiser hospedar o app fora do GitHub e do Firebase. As instruções estão no LEIA-ME dessa pasta.
+## Dados
+
+O cadastro de crachás guarda o nome, a função e o número de série de cada crachá; só a própria contratada e a empresa principal veem.
+
+Os dados ficam no mesmo projeto Firebase dos apps de inspeção, em coleções separadas (`rdo_users`, `rdo_docs`, `rdo_fotos`, `rdo_config` e `rdo_contas`). No aparelho, o app tem banco local e cache próprios. Os apps [Inspeção Estrutural](https://lauraduarte1007-sys.github.io/Inspecao-campo/) e [Inspeção IA](https://lauraduarte1007-sys.github.io/Inspe-o-campo-IA/) não são alterados por este app.
