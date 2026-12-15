@@ -13,6 +13,7 @@
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("rdoContratadas.tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -386,6 +387,13 @@ details.help summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 4px}
 .sigc{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sigc small{color:var(--mut);font-size:12px}
 .sigim{height:90px;background:#fff center/contain no-repeat;border-radius:6px}.sigim.sem{display:grid;place-items:center;color:#8a929c;font-size:12px}
+
+/* assinatura na tela */
+.sigpad{position:relative;height:200px;max-width:640px;background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0;touch-action:none;overflow:hidden}
+.sigpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;z-index:2}
+.sigln{position:absolute;left:8%;right:8%;bottom:46px;border-bottom:1px solid #b9c0ca;z-index:1}
+.sighint{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#8a929c;font-size:13px;z-index:1;pointer-events:none}
+.sigpad.usado .sighint{display:none}
 
 </style>
 </head>
@@ -941,11 +949,11 @@ function pRows(ct,ed){const q=nrm(S.eq||''),P=pessoas(ct).filter(p=>!q||nrm([p.n
    :`<div class="ui"><b>${esc(p.nome||'—')}</b><small>${matTxt(p)} · ${esc(p.f)} · ${p.lista==='moi'?'MOI':'MOD'}${p.sn?' · com crachá':''}${p.ativo===false?' · desativado':''}</small></div>`}</div>`).join('')}
 const matTxt=p=>p.mat?`Matrícula ${esc(p.mat)}`:'<span class="semmat">sem matrícula</span>';
 function render(){render0();dChrome()}
-function render0(){const keep=S.menu&&S.outArm;$('#menu').hidden=true;S.menu=keep;drawMenu();if(AU.st!=='in'){AU.st==='out'?vLogin():AU.st==='pend'?vPend():vBoot();return}
+function render0(){const keep=S.menu&&S.outArm;PAD.on=false;$('#menu').hidden=true;S.menu=keep;drawMenu();if(AU.st!=='in'){AU.st==='out'?vLogin():AU.st==='pend'?vPend():vBoot();return}
   if(S.view==='users'&&!isAdm())S.view='list';if(['cad','ctr','plan','osab'].includes(S.view)&&!isPrin())S.view='list';if(S.view==='ordp'&&!isCtd())S.view='list';if(S.view==='osab'&&!DESK())S.view='list';if(S.view==='novo'&&!novoOk())S.view='list';if(S.view==='efcad'&&!isCtd()&&!(isPrin()&&S.efCt))S.view='list';if(NFC.on&&!((S.view==='edit'&&S.tab==='efe')||(S.view==='efcad'&&NFC.alvo)))nfcStop(true);
   $('#menu').hidden=false;({list:vList,users:vUsers,cad:vCad,ctr:vCtr,novo:vNovo,edit:vEdit,efcad:vEfCad,plan:vPlan,ord:vOrd,osab:vOsab,ordp:vOrdP,assin:vAssin}[S.view]||vList)();drawMenu();saveNav()}
 function onRemote(){if(AU.st!=='in'||CAM.on)return;const ae=document.activeElement;
-  if(ae&&ae.matches&&ae.matches('#main input:not([type=file]),#main textarea')&&S.view!=='list'){clearTimeout(S.remT);S.remT=setTimeout(onRemote,1500);return}
+  if((PAD.on&&$('#sigcv'))||(ae&&ae.matches&&ae.matches('#main input:not([type=file]),#main textarea')&&S.view!=='list')){clearTimeout(S.remT);S.remT=setTimeout(onRemote,1500);return}
   if(S.view==='edit'&&!docs.has(S.cur))S.view='list';render()}
 
 /* ---------- PDF: gerador simples (texto em Helvetica, linhas, retângulos e fotos JPEG), sem bibliotecas ---------- */
@@ -1175,7 +1183,11 @@ function realHTML(o,R){if(!o.os)return '<p class="mut">Preencha o Nº da OS para
 
 /* ações, digitação e escolhas do planejamento */
 function planAct(a,t){const o=docs.get(S.cur);
-  if(a==='plsig'){if(ME){S.view='assin';render();scrollTo(0,0)}return true}
+  if(a==='plsig'){if(ME){PAD.on=false;S.view='assin';render();scrollTo(0,0)}return true}
+  if(a==='plsigpad'){padOpen();return true}
+  if(a==='plsiglimpa'){PAD.L=[];PAD.cur=null;padDraw();const p=$('.sigpad');if(p)p.classList.remove('usado');return true}
+  if(a==='plsigsalva'){padSave();return true}
+  if(a==='plsigcancela'){padClose();return true}
   if(a==='plordp'){if(isCtd()){S.view='ordp';render();scrollTo(0,0)}return true}
   if(a==='plord'&&isCtd()){if(podeVerOrd(docs.get(t.dataset.id))){S.ordBack='ordp';S.cur=t.dataset.id;S.view='ord';render();scrollTo(0,0)}return true}
   if(a==='plrdo'&&isCtd()){const r=docs.get(t.dataset.id);if(r&&r.ct===ME.ct){S.ret={view:'ord',cur:S.cur};S.cur=r.id;S.view='edit';S.tab='dia';render();scrollTo(0,0)}return true}
@@ -1313,18 +1325,43 @@ async function sigFrom(file){const u=URL.createObjectURL(file);let im=null;try{i
 const sigMine=()=>ME&&S.sigK===ME.uid?S.sigR:null;
 function sigMeHTML(){const ok=ME&&S.sigK===ME.uid,r=ok&&S.sigR;
   return `<div class="sigbox">${!ok?'<p class="mut">Carregando…</p>':r?`<img src="${r.data}" alt="Sua assinatura">`:'<p class="mut">Nenhuma assinatura cadastrada.</p>'}</div>
-  <div class="row"><label class="btn sm up${r||!ok?'':' pri'}">${IC.cam} ${r?'Fotografar de novo':'Fotografar a assinatura'}<input type="file" accept="image/*" capture="environment" data-up="sig"></label><label class="btn sm up">${IC.img} Escolher da galeria<input type="file" accept="image/*" data-up="sig"></label></div>`}
-async function sigLoad(force){if(!ME)return;const paint=()=>{const b=$('#sigme');if(b)b.innerHTML=sigMeHTML()};if(S.sigK===ME.uid&&!force){paint();return}
+  <div class="row"><button type="button" class="btn sm${r||!ok?'':' pri'}" data-a="plsigpad">✍ ${r?'Assinar de novo na tela':'Assinar na tela'}</button><label class="btn sm up">${IC.cam} ${r?'Fotografar de novo':'Fotografar no papel'}<input type="file" accept="image/*" capture="environment" data-up="sig"></label><label class="btn sm up">${IC.img} Escolher da galeria<input type="file" accept="image/*" data-up="sig"></label></div>`}
+async function sigLoad(force){if(!ME)return;const paint=()=>{const b=$('#sigme');if(b&&!PAD.on)b.innerHTML=sigMeHTML()};if(S.sigK===ME.uid&&!force){paint();return}
   const uid=ME.uid,r=await getPhoto('sig-'+uid);if(!ME||ME.uid!==uid)return;S.sigK=uid;S.sigR=r&&okImg(r.data)?r:null;paint()}
 async function sigSave(f){if(!f||!ME)return;st('Preparando a assinatura…');let r=null;try{r=await sigFrom(f)}catch(e){}
   if(!r){st('Não achei a assinatura na foto: use papel branco, caneta escura e boa luz');return}
-  putPhoto('sig-'+ME.uid,{data:r.data,w:r.w,h:r.h,ct:isCtd()?ME.ct:''});S.sigK=ME.uid;S.sigR=r;const b=$('#sigme');if(b)b.innerHTML=sigMeHTML();st('Assinatura salva')}
+  putPhoto('sig-'+ME.uid,{data:r.data,w:r.w,h:r.h,ct:isCtd()?ME.ct:''});S.sigK=ME.uid;S.sigR=r;PAD.on=false;const b=$('#sigme');if(b)b.innerHTML=sigMeHTML();st('Assinatura salva')}
 /* cópia da assinatura para o RDO, no envio (sc) e na aprovação (sp) */
 function sigPara(o,suf){const r=sigMine();if(!r)return '';const id=o.id+'-'+suf;putPhoto(id,{data:r.data,w:r.w,h:r.h,ct:o.ct});return id}
 function vAssin(){$('#ttl').textContent='Minha assinatura';$('#back').hidden=false;
-  $('#main').innerHTML=`<h2 class="pgt">Minha assinatura</h2><p class="mut">Assine numa folha branca com caneta escura e fotografe com boa luz. O app recorta e limpa o fundo. A assinatura sai no PDF de cada RDO que você ${isPrin()?'aprovar':'enviar'}.</p>
+  $('#main').innerHTML=`<h2 class="pgt">Minha assinatura</h2><p class="mut">Assine na tela com o dedo, a caneta ou o mouse, ou fotografe sua assinatura numa folha branca (o app recorta e limpa o fundo). Ela sai no PDF de cada RDO que você ${isPrin()?'aprovar':'enviar'}.</p>
   <div class="xl" id="sigme">${sigMeHTML()}</div>`;sigLoad()}
 const sigView=(a,l)=>a?`<div class="sigc"><b>${l}</b>${a.sig?`<div class="sigim" data-fid="${esc(a.sig)}" role="img" aria-label="Assinatura de ${esc(a.nome)}"></div>`:'<div class="sigim sem"><span>sem foto da assinatura</span></div>'}<small>${esc(a.nome)}${a.mat?' · '+esc(a.mat):''} · ${fhora(a.em)}</small></div>`:'';
+
+/* assinatura digital: desenhada na tela com o dedo, a caneta ou o mouse (mesmo caminho da foto: sig-<uid>) */
+const PAD={on:false,L:[],cur:null,c:null,x:null,dpr:1};
+const padHTML=()=>`<div class="sigpad"><canvas id="sigcv" aria-label="Área para assinar"></canvas><span class="sigln" aria-hidden="true"></span><small class="sighint">Assine aqui com o dedo, a caneta ou o mouse</small></div>
+  <div class="row"><button type="button" class="btn sm pri" data-a="plsigsalva">Salvar assinatura</button><button type="button" class="btn sm" data-a="plsiglimpa">Limpar</button><button type="button" class="btn sm" data-a="plsigcancela">Cancelar</button></div>`;
+function padOpen(){PAD.on=true;PAD.L=[];const b=$('#sigme');if(!b)return;b.innerHTML=padHTML();padInit()}
+function padInit(){const c=$('#sigcv');if(!c)return;const r=c.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);
+  c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));PAD.c=c;PAD.dpr=dpr;const x=c.getContext('2d');PAD.x=x;
+  x.lineCap='round';x.lineJoin='round';x.strokeStyle='#14246b';x.lineWidth=3*dpr;padDraw();
+  const pt=e=>{const q=c.getBoundingClientRect();return[(e.clientX-q.left)*dpr,(e.clientY-q.top)*dpr]};
+  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}PAD.cur=[pt(e)];PAD.L.push(PAD.cur);c.parentNode.classList.add('usado');padDraw()};
+  c.onpointermove=e=>{if(!PAD.cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const v of (ev.length?ev:[e]))PAD.cur.push(pt(v));padDraw()};
+  c.onpointerup=c.onpointercancel=()=>{PAD.cur=null}}
+function padDraw(){const x=PAD.x,c=PAD.c;if(!x)return;x.clearRect(0,0,c.width,c.height);
+  for(const s of PAD.L){x.beginPath();if(s.length===1){x.arc(s[0][0],s[0][1],x.lineWidth/2,0,7);x.fillStyle=x.strokeStyle;x.fill();continue}
+    x.moveTo(s[0][0],s[0][1]);for(let i=1;i<s.length-1;i++){const mx=(s[i][0]+s[i+1][0])/2,my=(s[i][1]+s[i+1][1])/2;x.quadraticCurveTo(s[i][0],s[i][1],mx,my)}const l=s[s.length-1];x.lineTo(l[0],l[1]);x.stroke()}}
+function padSave(){if(!ME||!PAD.c)return;const P=PAD.L.flat();if(P.length<6){st('Assine na área branca antes de salvar');return}
+  let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const [a,b] of P){if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
+  const lw=PAD.x.lineWidth,pad=lw*3+Math.max(x1-x0,y1-y0)*.04;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(PAD.c.width,x1+pad);y1=Math.min(PAD.c.height,y1+pad);
+  const cw=x1-x0,ch=y1-y0;if(cw<20*PAD.dpr&&ch<20*PAD.dpr){st('A assinatura ficou pequena demais: assine de novo');return}
+  const s=Math.min(1,700/cw,260/ch),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*s));o.height=Math.max(1,Math.round(ch*s));
+  const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(PAD.c,x0,y0,cw,ch,0,0,o.width,o.height);
+  const r={data:o.toDataURL('image/jpeg',.9),w:o.width,h:o.height};o.width=o.height=0;if(!okImg(r.data)){st('Não deu para guardar a assinatura');return}
+  putPhoto('sig-'+ME.uid,{data:r.data,w:r.w,h:r.h,ct:isCtd()?ME.ct:''});S.sigK=ME.uid;S.sigR=r;padClose();st('Assinatura salva')}
+function padClose(){PAD.on=false;PAD.L=[];PAD.cur=null;PAD.c=PAD.x=null;const b=$('#sigme');if(b)b.innerHTML=sigMeHTML()}
 
 /* ---------- fotos ---------- */
 const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});

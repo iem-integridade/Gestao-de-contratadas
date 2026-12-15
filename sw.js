@@ -2,7 +2,7 @@
    O app abre na hora a partir do aparelho e se atualiza sozinho em segundo plano quando há conexão.
    Os dados (banco da equipe) nunca passam por este cache. */
 const P = 'rdo-contratadas-';
-const V = P + 'a06b6453ed';
+const V = P + 'da02fdd776';
 const SHELL = ['./', './index.html', './config.js', './firebase.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
