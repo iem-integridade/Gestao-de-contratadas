@@ -1,7 +1,7 @@
 {
   "name": "IEM - Integridade Estrutural",
   "short_name": "IEM",
-  "description": "Relatório diário de obra (RDO) das contratadas, para aprovação da empresa principal.",
+  "description": "Relatório diário de obra (RDO) das parceiras, para aprovação da empresa principal.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
