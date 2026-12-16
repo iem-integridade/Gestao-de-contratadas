@@ -1,11 +1,11 @@
 # IEM - Integridade Estrutural
 
-App de RDO das parceiras (repositório RDO-Contratadas).
+App de RDO das parceiras (repositório iem-integridade/Gestao-de-contratadas).
 
 
 Relatório diário de obra (RDO) das parceiras, com aprovação pela empresa principal. Funciona no celular e no computador, também sem internet.
 
-**Abrir:** https://lauraduarte1007-sys.github.io/RDO-Contratadas/
+**Abrir:** https://iem-integridade.github.io/Gestao-de-contratadas/
 
 ## Como funciona
 
